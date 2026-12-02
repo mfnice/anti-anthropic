@@ -37,7 +37,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
         <Hero locale={locale} />
         <StockQuote locale={locale} />
         <Lineup locale={locale} />
-        <CommunityArchive />
+        <CommunityArchive locale={locale} />
       </main>
       <Footer locale={locale} />
     </LanguageProvider>

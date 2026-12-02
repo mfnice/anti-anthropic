@@ -33,12 +33,13 @@ export async function GET(request: Request) {
             encoder.encode(`event: comments\ndata: ${JSON.stringify(payload)}\n\n`)
           );
         } catch {
-          if (!closed) controller.enqueue(encoder.encode(": keep-alive\n\n"));
+          if (!closed) controller.enqueue(encoder.encode("event: unavailable\ndata: {}\n\n"));
         }
       }
 
       request.signal.addEventListener("abort", close, { once: true });
       await sendSnapshot();
+      if (closed) return;
       interval = setInterval(() => void sendSnapshot(), 7000);
       // 短连接可适配无状态部署；EventSource 会自动重连。
       lifetime = setTimeout(close, 28000);

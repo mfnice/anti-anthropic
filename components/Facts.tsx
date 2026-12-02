@@ -1,5 +1,6 @@
 "use client";
 
+import EvidenceThread from "./EvidenceThread";
 import { useI18n } from "./LanguageProvider";
 import styles from "./CommunityArchive.module.css";
 
@@ -13,7 +14,7 @@ export default function Facts() {
       <div className={styles.folderBody}>
         <p>{t.facts.description}</p>
         {t.facts.items.map((item) => (
-          <article key={item.title} className={styles.record}>
+          <article key={item.id} className={styles.record}>
             <p className={styles.recordDate}>{item.date}</p>
             <div>
               <h3>{item.title}</h3>
@@ -23,6 +24,7 @@ export default function Facts() {
                   {item.sourceLabel ?? t.briefing.sourceLabel} ↗
                 </a>
               )}
+              <EvidenceThread id={item.id} />
             </div>
           </article>
         ))}

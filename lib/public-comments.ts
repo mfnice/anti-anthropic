@@ -2,9 +2,8 @@ import { getSupabase } from "@/lib/supabase";
 import { countComments, listComments } from "@/lib/memory-store";
 import type { Comment } from "@/lib/types";
 
-const SELECT = "id, nickname, message, stickers, created_at";
+export const PUBLIC_COMMENT_FIELDS = "id, nickname, message, stickers, created_at, category, occurred_when, tool_version, evidence_note";
 const COMMENT_VISIBILITY_MS = 7 * 24 * 60 * 60 * 1000;
-const PUBLIC_COUNT_BASE = 386;
 const PETITION_MARKER = "[petition-signature]";
 
 const PLACEHOLDER_COPY = [
@@ -53,18 +52,20 @@ function placeholderComments(): Comment[] {
 export interface PublicCommentFeed {
   comments: Comment[];
   count: number;
+  recentCount: number;
 }
 
 export async function getPublicCommentFeed(): Promise<PublicCommentFeed> {
   const supabase = getSupabase();
+  const since = visibleSince();
 
   if (supabase) {
     const [recentResult, countResult] = await Promise.all([
       supabase
         .from("comments")
-        .select(SELECT)
+        .select(PUBLIC_COMMENT_FIELDS, { count: "exact" })
         .neq("message", PETITION_MARKER)
-        .gte("created_at", visibleSince())
+        .gte("created_at", since)
         .order("created_at", { ascending: false })
         .limit(50),
       supabase
@@ -82,15 +83,19 @@ export async function getPublicCommentFeed(): Promise<PublicCommentFeed> {
         ...((recentResult.data ?? []) as Comment[]),
         ...placeholderComments(),
       ],
-      count: PUBLIC_COUNT_BASE + (countResult.count ?? 0),
+      count: countResult.count ?? 0,
+      recentCount: recentResult.count ?? 0,
     };
   }
 
+  if (process.env.NODE_ENV === "production") throw new Error("留言存储暂不可用");
+
   return {
     comments: [
-      ...listComments(50, visibleSince()),
+      ...listComments(50, since),
       ...placeholderComments(),
     ],
-    count: PUBLIC_COUNT_BASE + countComments(),
+    count: countComments(),
+    recentCount: countComments(since),
   };
 }

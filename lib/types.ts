@@ -1,4 +1,26 @@
-export interface Comment {
+import type { ContributionKind, IncidentCategory } from "./community";
+
+export interface IncidentDetails {
+  category?: IncidentCategory | null;
+  occurred_when?: string | null;
+  tool_version?: string | null;
+  evidence_note?: string | null;
+}
+
+export interface NewThreadPost {
+  thread_id: string;
+  kind: ContributionKind;
+  nickname: string;
+  message: string;
+  source_url: string | null;
+}
+
+export interface ThreadPost extends NewThreadPost {
+  id: number;
+  created_at: string;
+}
+
+export interface Comment extends IncidentDetails {
   id: string;
   nickname: string;
   message: string;
@@ -9,7 +31,7 @@ export interface Comment {
   is_placeholder?: boolean;
 }
 
-export interface NewComment {
+export interface NewComment extends IncidentDetails {
   nickname: string;
   message: string;
   stickers?: string[];

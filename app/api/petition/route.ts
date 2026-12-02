@@ -1,67 +1,18 @@
 import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
-import {
-  addPetitionSignature,
-  countPetitionSignatures,
-  listPetitionSignatures,
-} from "@/lib/memory-store";
+import { addPetitionSignature } from "@/lib/memory-store";
 import { checkAndRecordPost, getClientMeta } from "@/lib/request-guard";
-import type { PetitionSignature } from "@/lib/types";
+import { getPetitionData } from "@/lib/petition";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const RECENT_SELECT = "id, nickname, created_at";
 
 export const dynamic = "force-dynamic";
-
-function publicRecent(
-  rows: Array<Pick<PetitionSignature, "id" | "nickname" | "created_at">>
-) {
-  return rows.map(({ id, nickname, created_at }) => ({ id, nickname, created_at }));
-}
-
-async function getPetitionData() {
-  const supabase = getSupabase();
-
-  if (supabase) {
-    const { data, error, count } = await supabase
-      .from("petition_signatures")
-      .select(RECENT_SELECT, { count: "exact" })
-      .order("created_at", { ascending: false })
-      .limit(12);
-
-    if (error) throw error;
-    return {
-      count: count ?? data?.length ?? 0,
-      recent: publicRecent((data ?? []) as PetitionSignature[]),
-    };
-  }
-
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("持久化联署存储尚未配置");
-  }
-
-  return {
-    count: countPetitionSignatures(),
-    recent: publicRecent(listPetitionSignatures()),
-  };
-}
 
 export async function GET() {
   try {
     return NextResponse.json(await getPetitionData());
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "无法读取联署";
-    const isStorageUnavailable =
-      message.includes("持久化联署存储") ||
-      message.includes("petition_signatures");
-    return NextResponse.json(
-      {
-        error: isStorageUnavailable
-          ? "联署数据库尚未初始化，请先执行 Supabase migration"
-          : "暂时无法读取联署，请稍后再试",
-      },
-      { status: isStorageUnavailable ? 503 : 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "暂时无法读取联署，请稍后再试" }, { status: 503 });
   }
 }
 
@@ -144,13 +95,16 @@ export async function POST(request: Request) {
         { status: 503 }
       );
     }
-    addPetitionSignature({
+    const signature = addPetitionSignature({
       nickname: nick,
       email: mail || null,
       contact_opt_in: Boolean(mail && contactOptIn === true),
       ...clientMeta,
     });
+    if (!signature) return NextResponse.json({ error: "你已经加入过这份联署" }, { status: 409 });
   }
 
-  return NextResponse.json(await getPetitionData(), { status: 201 });
+  // The signature is committed even if the subsequent count query fails.
+  const snapshot = await getPetitionData().catch(() => null);
+  return NextResponse.json(snapshot, { status: 201 });
 }

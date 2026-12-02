@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Comment } from "@/lib/types";
+import type { PublicCommentFeed } from "@/lib/public-comments";
+import { communityCopy } from "@/lib/community";
 import type { Dict } from "@/lib/i18n";
 import { useI18n } from "./LanguageProvider";
 import Sticker from "./Sticker";
@@ -19,8 +20,11 @@ function timeAgo(iso: string, feed: Dict["feed"]) {
 
 
 export default function CommentFeed() {
-  const { t } = useI18n();
-  const [comments, setComments] = useState<Comment[]>([]);
+  const { locale, t } = useI18n();
+  const copy = communityCopy[locale];
+  const [feed, setFeed] = useState<PublicCommentFeed | null>(null);
+  const comments = feed?.comments;
+  const [readError, setReadError] = useState(false);
   const [transport, setTransport] = useState<"connecting" | "sse" | "poll">(
     "connecting"
   );
@@ -31,25 +35,28 @@ export default function CommentFeed() {
     let controller: AbortController | undefined;
     let source: EventSource | undefined;
 
-    function applyPayload(data: { comments: Comment[]; count?: number }) {
+    function applyPayload(data: PublicCommentFeed) {
       if (cancelled) return;
-      setComments(data.comments);
+      setReadError(false);
+      setFeed(data);
     }
 
     async function poll() {
       controller?.abort();
-      controller = new AbortController();
+      const request = new AbortController();
+      controller = request;
       try {
         const res = await fetch("/api/comments", {
           cache: "no-store",
-          signal: controller.signal,
+          signal: request.signal,
         });
-        if (!res.ok || cancelled) return;
+        if (!res.ok) throw new Error();
+        if (cancelled) return;
         applyPayload(
-          (await res.json()) as { comments: Comment[]; count?: number }
+          (await res.json()) as PublicCommentFeed
         );
       } catch {
-        // 网络抖动忽略，下一轮再试
+        if (!cancelled && !request.signal.aborted) setReadError(true);
       }
     }
 
@@ -75,12 +82,13 @@ export default function CommentFeed() {
       source.addEventListener("comments", (event) => {
         try {
           applyPayload(
-            JSON.parse(event.data) as { comments: Comment[]; count?: number }
+            JSON.parse(event.data) as PublicCommentFeed
           );
         } catch {
           // 忽略单次格式异常，EventSource 会继续接收下一条快照。
         }
       });
+      source.addEventListener("unavailable", () => { if (!cancelled) setReadError(true); });
       source.onopen = () => {
         if (fallbackTimer) clearTimeout(fallbackTimer);
         fallbackTimer = undefined;
@@ -122,16 +130,17 @@ export default function CommentFeed() {
     };
   }, []);
 
-  const messages = comments.filter((comment) => !comment.is_placeholder);
-  const notices = comments.filter((comment) => comment.is_placeholder);
+  const messages = (comments ?? []).filter((comment) => !comment.is_placeholder);
+  const notices = (comments ?? []).filter((comment) => comment.is_placeholder);
 
   return (
     <aside className={styles.feed} aria-labelledby="feed-title">
       <div className={styles.feedHeader}>
         <h3 id="feed-title">{t.feed.title}</h3>
-        {transport !== "connecting" && <small className={styles.live}>{t.feed.live}</small>}
+        {comments && !readError && transport !== "connecting" && <small className={styles.live}>{t.feed.live}</small>}
       </div>
-      <p className={styles.meta}>{t.feed.latestLabel(messages.length)}</p>
+      {feed && <p className={styles.meta}>{t.feed.latestLabel(feed.recentCount)}</p>}
+      {readError && <p role="status" className={styles.meta}>{copy.readError}</p>}
       {messages.length > 0 ? (
         <ul className={styles.messages} tabIndex={0} aria-labelledby="feed-title">
           {messages.map((message) => (
@@ -141,6 +150,14 @@ export default function CommentFeed() {
                 <time dateTime={message.created_at}>{timeAgo(message.created_at, t.feed)}</time>
               </div>
               <p>{message.message}</p>
+              {message.category && <span className={styles.category}>{copy.categories[message.category]}</span>}
+              {(message.occurred_when || message.tool_version || message.evidence_note) && (
+                <dl className={styles.evidence}>
+                  {(["occurred_when", "tool_version", "evidence_note"] as const).map((key) =>
+                    message[key] && <div key={key}><dt>{copy[key]}</dt><dd>{message[key]}</dd></div>
+                  )}
+                </dl>
+              )}
               {message.stickers?.length > 0 && (
                 <div className={styles.stickers}>
                   {message.stickers.map((id) => <Sticker key={id} id={id} size={22} />)}
@@ -149,7 +166,7 @@ export default function CommentFeed() {
             </li>
           ))}
         </ul>
-      ) : <p className={styles.empty}>{t.feed.empty}</p>}
+      ) : !readError && <p className={styles.empty}>{comments ? t.feed.empty : copy.loading}</p>}
       <details className={styles.statement}>
         <summary>{t.feed.placeholderAuthor}</summary>
         <ul className={styles.bullets}>

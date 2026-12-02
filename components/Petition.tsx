@@ -1,19 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { communityCopy } from "@/lib/community";
+import type { PetitionSnapshot } from "@/lib/petition";
+import PetitionShare from "./PetitionShare";
 import styles from "./CommunityArchive.module.css";
 import { useI18n } from "./LanguageProvider";
-
-interface RecentSigner {
-  id: string;
-  nickname: string;
-  created_at: string;
-}
-
-interface PetitionPayload {
-  count: number;
-  recent: RecentSigner[];
-}
 
 function nextMilestone(count: number) {
   if (count < 50) return 50;
@@ -24,9 +16,11 @@ function nextMilestone(count: number) {
   return Math.ceil((count + 1) / 1000) * 1000;
 }
 
-export default function Petition() {
+export default function Petition({ initialData }: { initialData: PetitionSnapshot | null }) {
   const { locale, t } = useI18n();
-  const [data, setData] = useState<PetitionPayload | null>(null);
+  const copy = communityCopy[locale];
+  const [data, setData] = useState(initialData);
+  const readVersion = useRef(0);
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
@@ -34,26 +28,26 @@ export default function Petition() {
     "idle"
   );
   const [errorMsg, setErrorMsg] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [shareUrl, setShareUrl] = useState("");
 
   const goal = nextMilestone(data?.count ?? 0);
 
   const load = useCallback(async () => {
+    const version = ++readVersion.current;
     try {
       const response = await fetch("/api/petition", { cache: "no-store" });
-      if (!response.ok) return;
-      setData((await response.json()) as PetitionPayload);
+      if (!response.ok) throw new Error();
+      const snapshot: PetitionSnapshot = await response.json();
+      if (version === readVersion.current) setData(snapshot);
     } catch {
-      // 下一轮自动重试，不打断用户填写。
+      if (version === readVersion.current) setData(null);
     }
   }, []);
 
   useEffect(() => {
-    load();
+    if (!initialData) void load();
     const timer = window.setInterval(load, 20000);
-    return () => window.clearInterval(timer);
-  }, [load]);
+    return () => { window.clearInterval(timer); readVersion.current++; };
+  }, [load, initialData]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,11 +68,14 @@ export default function Petition() {
 
       if (!response.ok) {
         setStatus("error");
-        setErrorMsg(payload.error ?? t.petition.genericErr);
+        const message = response.status === 409 ? copy.duplicateSignature
+          : response.status === 429 ? copy.rateLimit : t.petition.genericErr;
+        setErrorMsg(message);
         return;
       }
 
-      setData({ count: payload.count, recent: payload.recent });
+      readVersion.current++;
+      setData(payload);
       setStatus("signed");
       setNickname("");
       setEmail("");
@@ -89,95 +86,69 @@ export default function Petition() {
     }
   }
 
-  async function sharePetition() {
-    const url = `${window.location.origin}${window.location.pathname}#petition`;
-    const shareData = { title: document.title, text: t.petition.statement, url };
-
-    if (navigator.share) {
-      try {
-        await navigator.share(shareData);
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === "AbortError") return;
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-    } catch {
-      setShareUrl(url);
-    }
-  }
-
   return (
-    <section id="petition" className={styles.petition} aria-labelledby="petition-title">
-      <div className={styles.twoColumns}>
-        <div>
-          <h2 id="petition-title" className={styles.heading}>{t.petition.title}</h2>
-          <p className={styles.intro}>{t.petition.description}</p>
-          <div className={styles.count}>
-            <strong>{data?.count.toLocaleString(locale) ?? "—"}</strong> <span>{t.petition.countLabel}</span>
-          </div>
-          {data && (
-            <>
-              <progress className={styles.progress} value={data.count} max={goal} aria-label={t.petition.nextGoal(goal)} />
-              <p className={styles.meta}>{t.petition.nextGoal(goal)}</p>
-            </>
-          )}
-          <details className={styles.statement}>
-            <summary>{t.petition.statementLabel}</summary>
-            <p>{t.petition.statement}</p>
-            <h3>{t.petition.demandsTitle}</h3>
-            <ol className={styles.demands}>
-              {t.petition.demands.map((demand) => <li key={demand}>{demand}</li>)}
-            </ol>
-          </details>
-          {data && <details className={styles.statement}>
-            <summary>{t.petition.recentTitle}</summary>
-            {data.recent.length ? (
-              <ul className={styles.signers}>
-                {data.recent.map((signer) => <li key={signer.id}>{signer.nickname}</li>)}
-              </ul>
-            ) : <p>{t.petition.emptyRecent}</p>}
-          </details>}
-        </div>
-        <div className={styles.sheet}>
-          {status === "signed" ? (
-            <div className={styles.success} role="status">
-              <span aria-hidden="true">✓</span>
-              <h3>{t.petition.signedTitle}</h3>
-              <p>{t.petition.signedBody}</p>
-              <button type="button" onClick={sharePetition} className={styles.submit}>
-                {copied ? t.petition.copied : t.petition.share} <b aria-hidden="true">↗</b>
-              </button>
-              {shareUrl && <input aria-label={t.petition.share} readOnly value={shareUrl} onFocus={(event) => event.target.select()} />}
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} className={styles.form}>
-              <label htmlFor="petition-nickname">{t.petition.nickLabel}
-                <input id="petition-nickname" type="text" required maxLength={20}
-                  autoComplete="nickname" value={nickname} onChange={(event) => setNickname(event.target.value)}
-                  placeholder={t.petition.nickPlaceholder} />
-              </label>
-              <label htmlFor="petition-email">{t.petition.emailLabel} <small>{t.petition.emailHint}</small>
-                <input id="petition-email" type="email" autoComplete="email" value={email}
-                  onChange={(event) => { setEmail(event.target.value); if (!event.target.value) setConsent(false); }}
-                  placeholder={t.petition.emailPlaceholder} />
-              </label>
-              {email && <label className={styles.checkbox}>
-                <input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} />
-                {t.petition.consent}
-              </label>}
-              <p className={styles.hint}>{t.petition.privacy}</p>
-              <button type="submit" disabled={status === "sending"} className={styles.submit}>
-                {status === "sending" ? t.petition.submitting : t.petition.submit} <b aria-hidden="true">→</b>
-              </button>
-              {status === "error" && <p role="alert" className={styles.error}>{errorMsg}</p>}
-            </form>
-          )}
-        </div>
+    <div className={styles.twoColumns}>
+      <div>
+        <h2 id="petition-title" className={styles.heading}>{t.petition.title}</h2>
+        <p className={styles.intro}>{t.petition.description}</p>
+        {data ? <div className={styles.count}>
+          <strong>{data.count.toLocaleString(locale)}</strong> <span>{t.petition.countLabel}</span>
+        </div> : <p role="status" className={styles.unavailable}>{copy.countUnavailable} <button type="button" className={styles.action} onClick={load}>{copy.retry}</button></p>}
+        {data && (
+          <>
+            <progress className={styles.progress} value={data.count} max={goal} aria-label={t.petition.nextGoal(goal)} />
+            <p className={styles.meta}>{t.petition.nextGoal(goal)}</p>
+          </>
+        )}
+        <details className={styles.statement}>
+          <summary>{t.petition.statementLabel}</summary>
+          <p>{t.petition.statement}</p>
+          <h3>{t.petition.demandsTitle}</h3>
+          <ol className={styles.demands}>
+            {t.petition.demands.map((demand) => <li key={demand}>{demand}</li>)}
+          </ol>
+        </details>
+        <PetitionShare snapshot={data} />
+        {data && <details className={styles.statement}>
+          <summary>{t.petition.recentTitle}</summary>
+          {data.recent.length ? (
+            <ul className={styles.signers}>
+              {data.recent.map((signer) => <li key={signer.id}>{signer.nickname}</li>)}
+            </ul>
+          ) : <p>{t.petition.emptyRecent}</p>}
+        </details>}
       </div>
-    </section>
+      <div className={styles.sheet}>
+        {status === "signed" ? (
+          <div className={styles.success} role="status">
+            <span aria-hidden="true">✓</span>
+            <h3>{t.petition.signedTitle}</h3>
+            <p>{t.petition.signedBody}</p>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className={styles.form}>
+            <label htmlFor="petition-nickname">{t.petition.nickLabel}
+              <input id="petition-nickname" type="text" required maxLength={20}
+                autoComplete="nickname" value={nickname} onChange={(event) => setNickname(event.target.value)}
+                placeholder={t.petition.nickPlaceholder} />
+            </label>
+            <label htmlFor="petition-email">{t.petition.emailLabel} <small>{t.petition.emailHint}</small>
+              <input id="petition-email" type="email" autoComplete="email" value={email}
+                onChange={(event) => { setEmail(event.target.value); if (!event.target.value) setConsent(false); }}
+                placeholder={t.petition.emailPlaceholder} />
+            </label>
+            {email && <label className={styles.checkbox}>
+              <input type="checkbox" required checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              {t.petition.consent}
+            </label>}
+            <p className={styles.hint}>{t.petition.privacy}</p>
+            <button type="submit" disabled={status === "sending"} className={styles.submit}>
+              {status === "sending" ? t.petition.submitting : t.petition.submit} <b aria-hidden="true">→</b>
+            </button>
+            {status === "error" && <p role="alert" className={styles.error}>{errorMsg}</p>}
+          </form>
+        )}
+      </div>
+    </div>
   );
 }

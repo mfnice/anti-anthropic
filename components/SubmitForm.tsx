@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { communityCopy, detailLimits, incidentCategories } from "@/lib/community";
 import CommentFeed from "./CommentFeed";
 import styles from "./CommunityArchive.module.css";
 import { STICKER_MAP } from "@/lib/stickers";
@@ -9,7 +10,8 @@ import StickerPicker from "./StickerPicker";
 import Sticker from "./Sticker";
 
 export default function SubmitForm() {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const copy = communityCopy[locale];
   const [nickname, setNickname] = useState("");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -25,8 +27,10 @@ export default function SubmitForm() {
     );
   }
 
-  async function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const details = new FormData(form);
     setStatus("sending");
     setErrorMsg("");
 
@@ -39,18 +43,22 @@ export default function SubmitForm() {
           message,
           email: email || undefined,
           stickers,
+          category: details.get("category") || null,
+          occurred_when: details.get("occurred_when"),
+          tool_version: details.get("tool_version"),
+          evidence_note: details.get("evidence_note"),
         }),
       });
-      const data = await res.json();
 
       if (!res.ok) {
         setStatus("error");
-        setErrorMsg(data.error ?? t.form.genericErr);
+        setErrorMsg(res.status === 429 ? copy.rateLimit : res.status === 400 ? copy.invalid : t.form.genericErr);
         return;
       }
 
       document.dispatchEvent(new Event("voice-wall:message-posted"));
       setStatus("ok");
+      form.reset();
       setMessage("");
       setStickers([]);
       // 昵称和邮箱保留，方便连续发言
@@ -78,10 +86,27 @@ export default function SubmitForm() {
                     onChange={(event) => setEmail(event.target.value)} placeholder={t.form.emailPlaceholder} />
                 </label>
               </div>
+              <label>{copy.category}
+                <select name="category" defaultValue="">
+                  <option value="">{copy.general}</option>
+                  {incidentCategories.map((key) => <option value={key} key={key}>{copy.categories[key]}</option>)}
+                </select>
+              </label>
               <label htmlFor="message">{t.form.messageLabel}
                 <textarea id="message" required maxLength={200} rows={4} value={message}
                   onChange={(event) => setMessage(event.target.value)} placeholder={t.form.messagePlaceholder} />
               </label>
+              <details className={styles.extraFields}>
+                <summary>{copy.details}</summary>
+                <div className={styles.form}>
+                  <div className={styles.formRow}>
+                    <label>{copy.occurred_when}<input name="occurred_when" maxLength={detailLimits.occurred_when} /></label>
+                    <label>{copy.tool_version}<input name="tool_version" maxLength={detailLimits.tool_version} /></label>
+                  </div>
+                  <label>{copy.evidence_note}<textarea name="evidence_note" maxLength={detailLimits.evidence_note} rows={3} /></label>
+                  <p className={styles.hint}>{copy.privacy}</p>
+                </div>
+              </details>
               <div className={styles.stickers}>
                 <StickerPicker selected={stickers} onToggle={toggleSticker} />
                 {stickers.map((id) => (

@@ -21,6 +21,7 @@ export function localeFromLanguage(value: string | null | undefined): Locale {
 }
 
 interface Fact {
+  id: string;
   date: string;
   title: string;
   detail: string;
@@ -34,6 +35,7 @@ interface BriefSource {
 }
 
 interface BriefItem {
+  id: string;
   date: string;
   status: string;
   tone: "alert" | "watch" | "verified";
@@ -171,6 +173,7 @@ const zh: Dict = {
     sourceLabel: "来源",
     items: [
       {
+        id: "brief-mythos-5",
         date: "2026-10-23",
         status: "事件复盘 / 官方与独立报告",
         tone: "alert",
@@ -188,6 +191,7 @@ const zh: Dict = {
         ]
       },
       {
+        id: "brief-metr-risk-review",
         date: "2026-10-20",
         status: "独立评审 / 有限范围",
         tone: "watch",
@@ -201,6 +205,7 @@ const zh: Dict = {
         ]
       },
       {
+        id: "brief-independent-access",
         date: "2026-10-15 / 2026-10-16",
         status: "监督进展 / 条款更新",
         tone: "verified",
@@ -214,6 +219,7 @@ const zh: Dict = {
         ]
       },
       {
+        id: "brief-live-evaluations",
         date: "2026-10-09",
         status: "官方披露 / 内部评测整改",
         tone: "alert",
@@ -227,6 +233,7 @@ const zh: Dict = {
         ]
       },
       {
+        id: "brief-surveillance-tools",
         date: "2026-09-10",
         status: "公司威胁报告 / 归因需区分",
         tone: "alert",
@@ -251,6 +258,7 @@ const zh: Dict = {
     evidence: "证据",
     items: [
       {
+        id: "case-claude-code-markers",
         date: "2026-06-30",
         title: "研究者发现 Claude Code 隐藏请求标记",
         detail: "Thereallo 对 2.1.196 的分析发现：使用自定义 API 地址时，时区和网关分类会编码到提示词标点与日期中；默认官方接口不触发该路径。这支持对透明度的质疑，不等同于证实远程控制后门。",
@@ -258,6 +266,7 @@ const zh: Dict = {
         sourceUrl: "https://thereallo.dev/blog/claude-code-prompt-steganography"
       },
       {
+        id: "case-regional-blocks",
         date: "2026-07-03",
         title: "用时区、流量模式等方式封堵大陆访问",
         detail:
@@ -267,6 +276,7 @@ const zh: Dict = {
           "https://www.ft.com/content/ad033063-60f9-4c0c-8d8a-9193a83e6f60",
       },
       {
+        id: "case-open-model-pricing",
         date: "2026-07-18",
         title: "中国开源模型用价格和代码能力挤压 Claude",
         detail:
@@ -275,6 +285,7 @@ const zh: Dict = {
         sourceUrl: "https://apnews.com/article/0d8a5e268deb11a673f4d444fc597cc5",
       },
       {
+        id: "case-ai-leadership",
         date: "2026-05-14",
         title: "Anthropic 自己承认中国模型已逼近前沿",
         detail:
@@ -283,6 +294,7 @@ const zh: Dict = {
         sourceUrl: "https://www.anthropic.com/research/2028-ai-leadership?hl=en-US",
       },
       {
+        id: "case-codex-competition",
         date: "2026-03-11",
         title: "OpenAI 正在追赶 Claude Code 的开发者入口",
         detail:
@@ -291,6 +303,7 @@ const zh: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/",
       },
       {
+        id: "case-cursor",
         date: "2025-02 至 2025-05",
         title: "从模型供应商到 Cursor 的直接竞争者",
         detail: "WIRED 记录了合作转竞争的时间线：Cursor 接入 Claude 3.5 Sonnet 后快速增长，Anthropic 随后推出 Claude Code，2025 年 2 月预览、5 月正式发布。现有来源没有证实双方存在不竞争承诺。",
@@ -298,6 +311,7 @@ const zh: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/"
       },
       {
+        id: "case-claudebot-ifixit",
         date: "2024-07-25",
         title: "iFixit 抗议 ClaudeBot 高频抓取",
         detail: "据 The Verge，iFixit 称 ClaudeBot 一天访问近百万次；加入 robots.txt 限制后，抓取停止。",
@@ -305,6 +319,7 @@ const zh: Dict = {
         sourceUrl: "https://www.theverge.com/2024/7/25/24205943/anthropic-ai-web-crawler-claudebot-ifixit-scraping-training-data"
       },
       {
+        id: "case-qwen-distillation",
         date: "2026-06-25",
         title: "指控阿里巴巴大规模“蒸馏”Claude",
         detail:
@@ -314,6 +329,7 @@ const zh: Dict = {
           "https://www.businessinsider.com/anthropic-china-alibaba-exploiting-ai-models-distillation-attack-2026-6",
       },
       {
+        id: "case-bartz",
         date: "2026-07-20",
         title: "15 亿美元版权和解获最终批准",
         detail: "Bartz v. Anthropic 的 15 亿美元和解于 2026 年 7 月 20 日获法院最终批准。案件涉及未经授权获取的书籍；和解不能被概括为所有 AI 训练均被判侵权。官方和解网站另提供后续分配与付款进展。",
@@ -321,6 +337,7 @@ const zh: Dict = {
         sourceUrl: "https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/"
       },
       {
+        id: "case-reddit",
         date: "2025-06-04",
         title: "Reddit 起诉 Anthropic 非法抓取用户内容",
         detail:
@@ -330,6 +347,7 @@ const zh: Dict = {
           "https://www.theverge.com/ai-artificial-intelligence/679768/reddit-sues-anthropic-alleging-its-bots-accessed-reddit-more-than-100000-times-since-last-july",
       },
       {
+        id: "case-music-publishers",
         date: "2023-10-18",
         title: "音乐出版商起诉 Claude 输出受版权保护歌词",
         detail:
@@ -460,6 +478,7 @@ const en: Dict = {
     sourceLabel: "Sources",
     items: [
       {
+        id: "brief-mythos-5",
         date: "2026-10-23",
         status: "INCIDENT REVIEW / TWO REPORTS",
         tone: "alert",
@@ -477,6 +496,7 @@ const en: Dict = {
         ]
       },
       {
+        id: "brief-metr-risk-review",
         date: "2026-10-20",
         status: "INDEPENDENT REVIEW / LIMITED SCOPE",
         tone: "watch",
@@ -490,6 +510,7 @@ const en: Dict = {
         ]
       },
       {
+        id: "brief-independent-access",
         date: "2026-10-15 / 2026-10-16",
         status: "OVERSIGHT UPDATE / TERMS CLARIFIED",
         tone: "verified",
@@ -503,6 +524,7 @@ const en: Dict = {
         ]
       },
       {
+        id: "brief-live-evaluations",
         date: "2026-10-09",
         status: "OFFICIAL DISCLOSURE / EVALUATION CHANGES",
         tone: "alert",
@@ -516,6 +538,7 @@ const en: Dict = {
         ]
       },
       {
+        id: "brief-surveillance-tools",
         date: "2026-09-10",
         status: "COMPANY THREAT REPORT / ATTRIBUTED CLAIMS",
         tone: "alert",
@@ -540,6 +563,7 @@ const en: Dict = {
     evidence: "EXHIBIT",
     items: [
       {
+        id: "case-claude-code-markers",
         date: "2026-06-30",
         title: "Researcher finds hidden Claude Code request markers",
         detail: "Thereallo found that version 2.1.196 encoded timezone and gateway classifications in prompt punctuation and dates when using a custom API address. Default official connections skipped this path. The finding raises transparency concerns; it does not establish a remote-control backdoor.",
@@ -547,6 +571,7 @@ const en: Dict = {
         sourceUrl: "https://thereallo.dev/blog/claude-code-prompt-steganography"
       },
       {
+        id: "case-regional-blocks",
         date: "2026-07-03",
         title: "Timezone and traffic checks used to block mainland access",
         detail:
@@ -556,6 +581,7 @@ const en: Dict = {
           "https://www.ft.com/content/ad033063-60f9-4c0c-8d8a-9193a83e6f60",
       },
       {
+        id: "case-open-model-pricing",
         date: "2026-07-18",
         title: "Chinese open models squeeze Claude on price and coding",
         detail:
@@ -564,6 +590,7 @@ const en: Dict = {
         sourceUrl: "https://apnews.com/article/0d8a5e268deb11a673f4d444fc597cc5",
       },
       {
+        id: "case-ai-leadership",
         date: "2026-05-14",
         title: "Anthropic itself says Chinese models are close to the frontier",
         detail:
@@ -572,6 +599,7 @@ const en: Dict = {
         sourceUrl: "https://www.anthropic.com/research/2028-ai-leadership?hl=en-US",
       },
       {
+        id: "case-codex-competition",
         date: "2026-03-11",
         title: "OpenAI is chasing Claude Code's developer beachhead",
         detail:
@@ -580,6 +608,7 @@ const en: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/",
       },
       {
+        id: "case-cursor",
         date: "2025-02 to 2025-05",
         title: "From Cursor supplier to direct competitor",
         detail: "WIRED traced Cursor’s growth with Claude 3.5 Sonnet, followed by Anthropic’s Claude Code preview in February 2025 and general release in May. The cited reporting does not establish a promise not to compete.",
@@ -587,6 +616,7 @@ const en: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/"
       },
       {
+        id: "case-claudebot-ifixit",
         date: "2024-07-25",
         title: "iFixit challenged heavy ClaudeBot crawling",
         detail: "The Verge reported nearly a million daily requests to iFixit; crawling stopped after robots.txt restrictions were added.",
@@ -594,6 +624,7 @@ const en: Dict = {
         sourceUrl: "https://www.theverge.com/2024/7/25/24205943/anthropic-ai-web-crawler-claudebot-ifixit-scraping-training-data"
       },
       {
+        id: "case-qwen-distillation",
         date: "2026-06-25",
         title: "Alibaba accused of large-scale Claude distillation",
         detail:
@@ -603,6 +634,7 @@ const en: Dict = {
           "https://www.businessinsider.com/anthropic-china-alibaba-exploiting-ai-models-distillation-attack-2026-6",
       },
       {
+        id: "case-bartz",
         date: "2026-07-20",
         title: "$1.5 billion copyright settlement receives final approval",
         detail: "The court approved the $1.5 billion Bartz v. Anthropic settlement on July 20, 2026. It concerns books obtained without authorization; it is not a blanket ruling that all AI training infringes copyright. The official settlement website tracks allocation and payment updates.",
@@ -610,6 +642,7 @@ const en: Dict = {
         sourceUrl: "https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/"
       },
       {
+        id: "case-reddit",
         date: "2025-06-04",
         title: "Reddit sued Anthropic over unauthorized scraping",
         detail:
@@ -619,6 +652,7 @@ const en: Dict = {
           "https://www.theverge.com/ai-artificial-intelligence/679768/reddit-sues-anthropic-alleging-its-bots-accessed-reddit-more-than-100000-times-since-last-july",
       },
       {
+        id: "case-music-publishers",
         date: "2023-10-18",
         title: "Music publishers sued over copyrighted lyrics",
         detail:
@@ -754,6 +788,7 @@ const es: Dict = {
     sourceLabel: "Fuentes",
     items: [
       {
+        id: "brief-mythos-5",
         date: "2026-10-23",
         status: "REVISIÓN / DOS INFORMES",
         tone: "alert",
@@ -771,6 +806,7 @@ const es: Dict = {
         ]
       },
       {
+        id: "brief-metr-risk-review",
         date: "2026-10-20",
         status: "REVISIÓN INDEPENDIENTE / ALCANCE LIMITADO",
         tone: "watch",
@@ -784,6 +820,7 @@ const es: Dict = {
         ]
       },
       {
+        id: "brief-independent-access",
         date: "2026-10-15 / 2026-10-16",
         status: "SUPERVISIÓN / CONDICIONES ACLARADAS",
         tone: "verified",
@@ -797,6 +834,7 @@ const es: Dict = {
         ]
       },
       {
+        id: "brief-live-evaluations",
         date: "2026-10-09",
         status: "DIVULGACIÓN OFICIAL / CAMBIOS EN PRUEBAS",
         tone: "alert",
@@ -810,6 +848,7 @@ const es: Dict = {
         ]
       },
       {
+        id: "brief-surveillance-tools",
         date: "2026-09-10",
         status: "INFORME DE LA EMPRESA / ATRIBUCIÓN",
         tone: "alert",
@@ -834,6 +873,7 @@ const es: Dict = {
     evidence: "PRUEBA",
     items: [
       {
+        id: "case-claude-code-markers",
         date: "2026-06-30",
         title: "Un investigador detecta marcas ocultas en Claude Code",
         detail: "Thereallo halló que la versión 2.1.196 codificaba categorías de zona horaria y pasarela en la puntuación y fecha del prompt con una dirección API personalizada. La conexión oficial predeterminada omitía esa ruta. El hallazgo cuestiona la transparencia, sin demostrar una puerta trasera de control remoto.",
@@ -841,6 +881,7 @@ const es: Dict = {
         sourceUrl: "https://thereallo.dev/blog/claude-code-prompt-steganography"
       },
       {
+        id: "case-regional-blocks",
         date: "2026-07-03",
         title: "Uso de zona horaria y patrones para bloquear China continental",
         detail:
@@ -850,6 +891,7 @@ const es: Dict = {
           "https://www.ft.com/content/ad033063-60f9-4c0c-8d8a-9193a83e6f60",
       },
       {
+        id: "case-open-model-pricing",
         date: "2026-07-18",
         title: "Modelos chinos abiertos presionan a Claude en precio y código",
         detail:
@@ -858,6 +900,7 @@ const es: Dict = {
         sourceUrl: "https://apnews.com/article/0d8a5e268deb11a673f4d444fc597cc5",
       },
       {
+        id: "case-ai-leadership",
         date: "2026-05-14",
         title: "Anthropic admite que los modelos chinos se acercan a la frontera",
         detail:
@@ -866,6 +909,7 @@ const es: Dict = {
         sourceUrl: "https://www.anthropic.com/research/2028-ai-leadership?hl=en-US",
       },
       {
+        id: "case-codex-competition",
         date: "2026-03-11",
         title: "OpenAI persigue la entrada de desarrolladores de Claude Code",
         detail:
@@ -874,6 +918,7 @@ const es: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/",
       },
       {
+        id: "case-cursor",
         date: "2025-02 a 2025-05",
         title: "De proveedor de Cursor a competidor directo",
         detail: "WIRED describió el crecimiento de Cursor con Claude 3.5 Sonnet y el posterior lanzamiento de Claude Code: vista previa en febrero de 2025 y disponibilidad general en mayo. La fuente no acredita una promesa de no competir.",
@@ -881,6 +926,7 @@ const es: Dict = {
         sourceUrl: "https://www.wired.com/story/openai-codex-race-claude-code/"
       },
       {
+        id: "case-claudebot-ifixit",
         date: "2024-07-25",
         title: "iFixit protestó por el rastreo intensivo de ClaudeBot",
         detail: "The Verge informó de casi un millón de solicitudes diarias a iFixit; cesaron tras añadir restricciones en robots.txt.",
@@ -888,6 +934,7 @@ const es: Dict = {
         sourceUrl: "https://www.theverge.com/2024/7/25/24205943/anthropic-ai-web-crawler-claudebot-ifixit-scraping-training-data"
       },
       {
+        id: "case-qwen-distillation",
         date: "2026-06-25",
         title: "Acusación contra Alibaba por destilación masiva de Claude",
         detail:
@@ -897,6 +944,7 @@ const es: Dict = {
           "https://www.businessinsider.com/anthropic-china-alibaba-exploiting-ai-models-distillation-attack-2026-6",
       },
       {
+        id: "case-bartz",
         date: "2026-07-20",
         title: "Aprobación definitiva del acuerdo de 1.500 millones de dólares",
         detail: "El tribunal aprobó el acuerdo de Bartz v. Anthropic el 20 de julio de 2026. Abarca libros obtenidos sin autorización; no declara que todo entrenamiento de IA infrinja derechos de autor. El sitio oficial publica novedades sobre el reparto y los pagos.",
@@ -904,6 +952,7 @@ const es: Dict = {
         sourceUrl: "https://authorsguild.org/news/court-grants-final-approval-anthropic-copyright-settlement/"
       },
       {
+        id: "case-reddit",
         date: "2025-06-04",
         title: "Reddit demandó a Anthropic por scraping no autorizado",
         detail:
@@ -913,6 +962,7 @@ const es: Dict = {
           "https://www.theverge.com/ai-artificial-intelligence/679768/reddit-sues-anthropic-alleging-its-bots-accessed-reddit-more-than-100000-times-since-last-july",
       },
       {
+        id: "case-music-publishers",
         date: "2023-10-18",
         title: "Editoras musicales demandaron por letras protegidas",
         detail:

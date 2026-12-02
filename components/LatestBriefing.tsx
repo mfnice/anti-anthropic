@@ -1,5 +1,6 @@
 "use client";
 
+import EvidenceThread from "./EvidenceThread";
 import { useI18n } from "./LanguageProvider";
 import styles from "./CommunityArchive.module.css";
 
@@ -13,7 +14,7 @@ export default function LatestBriefing() {
       <div className={styles.folderBody}>
         <p>{t.briefing.description} {t.briefing.updated}</p>
         {t.briefing.items.map((item) => (
-          <article key={item.title} className={styles.record}>
+          <article key={item.id} className={styles.record}>
             <p className={styles.recordDate}>{item.date}<br />{item.status}</p>
             <div>
               <h3>{item.title}</h3>
@@ -25,6 +26,7 @@ export default function LatestBriefing() {
                   </a>
                 ))}
               </div>
+              <EvidenceThread id={item.id} />
             </div>
           </article>
         ))}

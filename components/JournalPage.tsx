@@ -1,3 +1,4 @@
+import EvidenceThread from "./EvidenceThread";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -82,6 +83,7 @@ function Story({ locale, article }: { locale: Locale; article: JournalEntry }) {
         <h2>{copy.source}</h2>
         {article.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}
       </div>
+      <EvidenceThread key={article.id} id={`article-${article.id}`} />
       <Link className="story-next" href={editionPath(locale, `/articles/${next.id}`)}>
         <span className="eyeline">{copy.next} →</span><strong>{next.copy[locale].title}</strong>
       </Link>

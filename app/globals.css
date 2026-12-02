@@ -130,6 +130,44 @@ em { color: #d75e54; font-style: normal; }
 .colophon p { font-size: 12px; margin-top: 7px; color: var(--muted); }
 .colophon-links { display: flex; gap: 20px; font-size: 12px; font-weight: 750; }
 
+@media (prefers-reduced-motion: no-preference) {
+  @supports (view-timeline-name: --cover) and (animation-range: exit-crossing) {
+    .cover {
+      --cover-drift: 26%;
+      view-timeline-name: --cover;
+    }
+    .cover-art {
+      animation: cover-parallax auto linear both;
+      animation-timeline: --cover;
+      animation-range: exit-crossing;
+    }
+    @keyframes cover-parallax {
+      from { translate: 0 0; }
+      to { translate: 0 var(--cover-drift); }
+    }
+
+    .lineup .feature-art {
+      --card-drift: 6%;
+      view-timeline-name: --card;
+    }
+    .lineup .feature-art img {
+      /* Leave room for vertical travel at both edges of the frame. */
+      scale: calc(100% + 2 * var(--card-drift));
+      animation: card-parallax auto linear both;
+      animation-timeline: --card;
+    }
+    @keyframes card-parallax {
+      from { translate: 0 calc(-1 * var(--card-drift)); }
+      to { translate: 0 var(--card-drift); }
+    }
+
+    @media (max-width: 760px) {
+      .cover { --cover-drift: 14%; }
+      .lineup .feature-art { --card-drift: 4%; }
+    }
+  }
+}
+
 @media (max-width: 760px) {
   .masthead { height: auto; min-height: 58px; flex-wrap: wrap; gap: 0; padding-top: 4px; }
   .masthead-tools { margin-left: auto; }

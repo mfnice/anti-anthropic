@@ -15,7 +15,9 @@ const WINDOW_MS = 60_000;
 const MAX_POSTS_PER_WINDOW = 5;
 const MIN_POST_INTERVAL_MS = 5_000;
 const DUPLICATE_WINDOW_MS = 10 * 60_000;
-const states = new Map<string, ClientState>();
+const guard = globalThis as typeof globalThis & { voiceWallPostStates?: Map<string, ClientState> };
+const states = guard.voiceWallPostStates ??= new Map<string, ClientState>();
+let nextCleanup = 0;
 
 function firstHeaderValue(value: string | null): string {
   return value?.split(",")[0]?.trim() ?? "";
@@ -70,9 +72,15 @@ export function checkAndRecordPost(
   message: string
 ): string | null {
   const now = Date.now();
+  if (now >= nextCleanup) {
+    for (const [key, state] of states) {
+      if (now - state.lastPostAt > DUPLICATE_WINDOW_MS) states.delete(key);
+    }
+    nextCleanup = now + WINDOW_MS;
+  }
   let state = states.get(ipHash);
 
-  if (!state || now - state.windowStart > WINDOW_MS) {
+  if (!state) {
     state = {
       windowStart: now,
       count: 0,
@@ -80,6 +88,9 @@ export function checkAndRecordPost(
       recentMessages: new Map(),
     };
     states.set(ipHash, state);
+  } else if (now - state.windowStart >= WINDOW_MS) {
+    state.windowStart = now;
+    state.count = 0;
   }
 
   cleanupMessages(state, now);

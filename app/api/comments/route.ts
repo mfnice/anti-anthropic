@@ -3,10 +3,9 @@ import { getSupabase } from "@/lib/supabase";
 import { addComment } from "@/lib/memory-store";
 import { checkAndRecordPost, getClientMeta } from "@/lib/request-guard";
 import { sanitizeStickerIds } from "@/lib/stickers";
-import { getPublicCommentFeed } from "@/lib/public-comments";
+import { getPublicCommentFeed, PUBLIC_COMMENT_FIELDS } from "@/lib/public-comments";
 import type { Comment } from "@/lib/types";
-
-const SELECT = "id, nickname, message, stickers, created_at";
+import { detailLimits, incidentCategories, type IncidentCategory } from "@/lib/community";
 
 export const dynamic = "force-dynamic";
 
@@ -16,11 +15,8 @@ const PETITION_MARKER = "[petition-signature]";
 export async function GET() {
   try {
     return NextResponse.json(await getPublicCommentFeed());
-  } catch (error) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "读取留言失败" },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: "暂时无法读取留言" }, { status: 503 });
   }
 }
 
@@ -32,10 +28,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "无效的请求体" }, { status: 400 });
   }
 
-  const { nickname, message, email, stickers } = (body ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const fields = (body ?? {}) as Record<string, unknown>;
+  const { nickname, message, email, stickers, category } = fields;
+  if (category != null && !incidentCategories.includes(category as IncidentCategory)) {
+    return NextResponse.json({ error: "未知的留言分类" }, { status: 400 });
+  }
+  const details: Record<string, string | null> = {};
+  for (const [field, max] of Object.entries(detailLimits)) {
+    const value = fields[field];
+    if (value != null && (typeof value !== "string" || value.trim().length > max)) {
+      return NextResponse.json({ error: "可核验细节格式有误或超出字数限制" }, { status: 400 });
+    }
+    details[field] = typeof value === "string" ? value.trim() || null : null;
+  }
 
   const nick = typeof nickname === "string" ? nickname.trim() : "";
   const msg = typeof message === "string" ? message.trim() : "";
@@ -70,30 +75,24 @@ export async function POST(request: Request) {
 
   const supabase = getSupabase();
 
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("comments")
-      .insert({
-        nickname: nick,
-        message: msg,
-        email: mail || null,
-        stickers: stk,
-        ...clientMeta,
-      })
-      .select(SELECT)
-      .single();
+  const input = {
+    nickname: nick,
+    message: msg,
+    email: mail || null,
+    stickers: stk,
+    category: (category as IncidentCategory | undefined) ?? null,
+    ...details,
+    ...clientMeta,
+  };
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
+  if (supabase) {
+    const { data, error } = await supabase.from("comments").insert(input).select(PUBLIC_COMMENT_FIELDS).single();
+    if (error) return NextResponse.json({ error: "留言暂时无法保存" }, { status: 503 });
     return NextResponse.json({ comment: data as Comment }, { status: 201 });
   }
 
-  const comment = addComment({
-    nickname: nick,
-    message: msg,
-    stickers: stk,
-    ...clientMeta,
-  });
-  return NextResponse.json({ comment }, { status: 201 });
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json({ error: "留言存储暂不可用" }, { status: 503 });
+  }
+  return NextResponse.json({ comment: addComment(input) }, { status: 201 });
 }

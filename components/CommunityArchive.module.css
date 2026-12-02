@@ -8,9 +8,9 @@
 }
 
 .community :is(h2, h3, p, ul, ol) { margin: 0; }
-.community :where(input, textarea, button) { font: inherit; }
+.community :where(input, textarea, select, button) { font: inherit; }
 .community :is(button, summary) { cursor: pointer; }
-.community :is(a, button, summary, input, textarea, [tabindex]):focus-visible {
+.community :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid #8c3c5e;
   outline-offset: 3px;
 }
@@ -157,7 +157,7 @@
   font-weight: 450;
   white-space: normal;
 }
-.form :is(input:not([type="checkbox"]), textarea), .success input {
+.form :is(input:not([type="checkbox"]), textarea, select), .share input {
   display: block;
   width: 100%;
   margin-top: 5px;
@@ -257,6 +257,56 @@
 .messageHead time { font-size: 11px; color: var(--muted); }
 .messages p, .messageHead strong { overflow-wrap: anywhere; }
 .messages p { white-space: pre-wrap; }
+.formRow > label { min-width: 0; }
+.extraFields, .thread {
+  border-block: 1px solid var(--rule, var(--line));
+  font-size: 14px;
+}
+.extraFields > summary, .thread > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px;
+  font-weight: 700;
+  color: #79354d;
+}
+.extraFields > summary::before, .thread > summary::before {
+  content: "+";
+  font: 17px/1 ui-monospace, monospace;
+}
+.extraFields[open] > summary::before, .thread[open] > summary::before { content: "−"; }
+.extraFields > .form { padding-block: 6px 16px; }
+.thread { max-width: 76ch; margin-top: 16px; }
+.thread > summary::-webkit-details-marker { display: none; }
+.discussion { display: grid; gap: 14px; padding-bottom: 18px; }
+.discussion .form { border-left: 2px solid #b77774; padding-left: 14px; }
+.discussion .submit { justify-self: start; }
+.threadPosts { list-style: none; padding: 0; }
+.threadPosts li { padding-block: 10px; border-bottom: 1px dotted var(--rule, var(--line)); }
+.threadPosts p, .evidence dd { white-space: pre-wrap; overflow-wrap: anywhere; }
+.threadPosts .messageHead { color: var(--muted); }
+.threadPosts .sourceLink { color: #79354d; text-decoration: underline; font-size: 13px; overflow-wrap: anywhere; }
+.category { display: inline-block; font-size: 12px; font-weight: 700; background: #f6dbbf; padding: 1px 7px; margin-block: 4px; }
+.evidence { border-left: 2px solid #b77774; padding-left: 10px; margin-block: 6px; }
+.evidence dt { font-size: 12px; font-weight: 700; color: var(--muted); }
+.evidence dd { margin: 0 0 5px; font-size: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.share { margin-block: 15px 18px; }
+.unavailable { padding-block: 16px 10px; }
+.action {
+  justify-self: start;
+  border: 1px solid #ac9891;
+  background: #fff8e9;
+  color: var(--ink);
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.action:hover { border-color: currentColor; }
+.action:disabled { opacity: .65; }
 @media (max-width: 760px) {
   .twoColumns, .wallGrid { grid-template-columns: minmax(0, 1fr); gap: 25px; }
   .sheet { margin-right: 4px; }
