@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { editionPath } from "@/lib/edition";
+import { ARCHIVE_PATH, VOICES_PATH, editionPath } from "@/lib/edition";
 import { LOCALES } from "@/lib/i18n";
 import { JOURNAL } from "@/lib/journal";
 import { absoluteUrl, languageAlternates, siteCoverPath, siteUpdatedAt } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const sections = ["", "/articles"];
+  const sections = ["", "/articles", ARCHIVE_PATH, VOICES_PATH];
   return LOCALES.flatMap((locale) => [
     ...sections.map((path) => ({
       url: absoluteUrl(editionPath(locale, path)),

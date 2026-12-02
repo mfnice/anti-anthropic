@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { communityCopy } from "@/lib/community";
-import { editionPath } from "@/lib/edition";
+import { PETITION_PATH, editionPath } from "@/lib/edition";
 import type { Locale } from "@/lib/i18n";
 import type { PetitionSnapshot } from "@/lib/petition";
 import { useI18n } from "./LanguageProvider";
@@ -67,7 +67,7 @@ export default function PetitionShare({ snapshot }: { snapshot: PetitionSnapshot
   const [cardError, setCardError] = useState(false);
   const [nativeShare, setNativeShare] = useState(false);
   useEffect(() => { setNativeShare(typeof navigator.share === "function"); }, []);
-  const petitionUrl = () => new URL(editionPath(locale) + "#petition", window.location.origin);
+  const petitionUrl = () => new URL(editionPath(locale, PETITION_PATH), window.location.origin);
 
   async function copyLink() {
     const url = petitionUrl().href;

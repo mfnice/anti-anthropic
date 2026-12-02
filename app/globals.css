@@ -88,8 +88,14 @@ em { color: #d75e54; font-style: normal; }
 .feature-art b { position: absolute; z-index: 1; left: 5%; bottom: 5%; color: #fff4df; font: 900 clamp(30px, 4.4vw, 86px)/1 var(--display); letter-spacing: -.045em; }
 .feature-wire .feature-art, .journal-image { background: #a39ed5; }
 .feature-wire img { filter: grayscale(1) contrast(1.2); mix-blend-mode: multiply; }
-.feature-files .feature-art { background: #efb08c; }
-.feature-files img { filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; object-position: 50% 33%; }
+.lineup-sections { min-width: 0; display: grid; grid-template-rows: 1fr 1fr; border: 1px solid var(--ink); }
+.lineup-sections a { position: relative; display: grid; align-content: center; gap: 7px; padding: 24px 68px 24px 28px; }
+.lineup-archive { background: #ebcf9b; border-bottom: 1px solid var(--ink); }
+.lineup-voices { background: #f6c1b5; }
+.lineup-sections h3 { font-size: 1.8rem; font-weight: 850; letter-spacing: -.04em; line-height: 1.15; }
+.lineup-sections p { max-width: 52ch; text-wrap: balance; font-size: .875rem; line-height: 1.6; }
+.lineup-sections span { position: absolute; top: 22px; right: 22px; font-size: 1.5rem; line-height: 1; }
+.lineup-sections a:hover h3 { text-decoration: underline; text-underline-offset: 4px; }
 .art-corner { position: absolute; display: grid; place-items: center; right: 12px; top: 12px; width: 27px; height: 27px; background: var(--paper); color: var(--ink); font: 15px/1 Arial,sans-serif; z-index: 1; }
 .card-meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin-top: 15px; color: var(--muted); font-size: 10px; line-height: 1.6; letter-spacing: .07em; }
 .card-meta span:first-child { color: #924940; }
@@ -128,7 +134,7 @@ em { color: #d75e54; font-style: normal; }
 .story-next { display: grid; gap: 9px; margin-top: 44px; border-top: 1px solid var(--ink); padding-top: 17px; }
 .colophon { background: var(--paper); border-top: 1px solid var(--ink); padding-block: 28px; }
 .colophon p { font-size: 12px; margin-top: 7px; color: var(--muted); }
-.colophon-links { display: flex; gap: 20px; font-size: 12px; font-weight: 750; }
+.colophon-links { display: flex; flex-wrap: wrap; gap: 12px 20px; font-size: 12px; font-weight: 750; }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (view-timeline-name: --cover) and (animation-range: exit-crossing) {

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { communityCopy, detailLimits, incidentCategories } from "@/lib/community";
+import { edition } from "@/lib/edition";
 import CommentFeed from "./CommentFeed";
 import styles from "./CommunityArchive.module.css";
 import { STICKER_MAP } from "@/lib/stickers";
@@ -12,6 +13,7 @@ import Sticker from "./Sticker";
 export default function SubmitForm() {
   const { locale, t } = useI18n();
   const copy = communityCopy[locale];
+  const issue = edition[locale];
   const [nickname, setNickname] = useState("");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -71,11 +73,26 @@ export default function SubmitForm() {
   return (
     <section id="speak" className={styles.speak} aria-labelledby="speak-title">
       <div className={styles.inner}>
-        <h2 id="speak-title" className={styles.heading}>{t.form.titlePre}{t.form.titleAccent}</h2>
-        <p className={styles.intro}>{t.form.description}</p>
+        <header className={styles.speakHeader}>
+          <span className={styles.quoteMark} aria-hidden>“</span>
+          <div>
+            <h1 id="speak-title" className={styles.heading}>{issue.voice}</h1>
+            <p className={styles.intro}>{t.form.description}</p>
+          </div>
+          <div className={styles.voiceActions}>
+            <a className="ticket" href="#message">{issue.write}<span aria-hidden>↘</span></a>
+            <a className="text-link" href="#petition">{issue.petition} <span aria-hidden>↓</span></a>
+          </div>
+        </header>
         <div className={styles.wallGrid}>
+          <CommentFeed />
           <div className={styles.sheet}>
-            <form onSubmit={handleSubmit} className={styles.form}>
+            <h2 className={styles.formTitle} id="write-title">{issue.write}</h2>
+            <form onSubmit={handleSubmit} className={styles.form} aria-labelledby="write-title">
+              <label htmlFor="message">{t.form.messageLabel}
+                <textarea id="message" required maxLength={200} rows={4} value={message}
+                  onChange={(event) => setMessage(event.target.value)} placeholder={t.form.messagePlaceholder} />
+              </label>
               <div className={styles.formRow}>
                 <label htmlFor="nickname">{t.form.nickLabel}
                   <input id="nickname" type="text" required maxLength={20} autoComplete="nickname"
@@ -91,10 +108,6 @@ export default function SubmitForm() {
                   <option value="">{copy.general}</option>
                   {incidentCategories.map((key) => <option value={key} key={key}>{copy.categories[key]}</option>)}
                 </select>
-              </label>
-              <label htmlFor="message">{t.form.messageLabel}
-                <textarea id="message" required maxLength={200} rows={4} value={message}
-                  onChange={(event) => setMessage(event.target.value)} placeholder={t.form.messagePlaceholder} />
               </label>
               <details className={styles.extraFields}>
                 <summary>{copy.details}</summary>
@@ -123,7 +136,6 @@ export default function SubmitForm() {
               {status === "error" && <p role="alert" className={styles.error}>{errorMsg}</p>}
             </form>
           </div>
-          <CommentFeed />
         </div>
       </div>
     </section>

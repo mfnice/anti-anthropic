@@ -1,16 +1,13 @@
-"use client";
-
 import EvidenceThread from "./EvidenceThread";
-import { useI18n } from "./LanguageProvider";
+import { DICTS, type Locale } from "@/lib/i18n";
+import { edition } from "@/lib/edition";
 import styles from "./CommunityArchive.module.css";
 
-const label = { zh: "事件与原始出处", en: "Events and sources", es: "Hechos y fuentes" };
-
-export default function Facts() {
-  const { locale, t } = useI18n();
+export default function Facts({ locale }: { locale: Locale }) {
+  const t = DICTS[locale];
   return (
-    <details className={styles.folder}>
-      <summary><span>{label[locale]}</span><small>{t.facts.items.length}</small></summary>
+    <section id="events" aria-labelledby="events-title">
+      <h2 id="events-title" className={styles.sectionTitle}>{edition[locale].events}</h2>
       <div className={styles.folderBody}>
         <p>{t.facts.description}</p>
         {t.facts.items.map((item) => (
@@ -29,6 +26,6 @@ export default function Facts() {
           </article>
         ))}
       </div>
-    </details>
+    </section>
   );
 }

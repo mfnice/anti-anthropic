@@ -136,7 +136,7 @@ export default function CommentFeed() {
   return (
     <aside className={styles.feed} aria-labelledby="feed-title">
       <div className={styles.feedHeader}>
-        <h3 id="feed-title">{t.feed.title}</h3>
+        <h2 id="feed-title">{t.feed.title}</h2>
         {comments && !readError && transport !== "connecting" && <small className={styles.live}>{t.feed.live}</small>}
       </div>
       {feed && <p className={styles.meta}>{t.feed.latestLabel(feed.recentCount)}</p>}

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { JOURNAL_UPDATED_AT, type JournalEntry } from "./journal";
-import { edition, editionPath } from "./edition";
+import { ARCHIVE_PATH, VOICES_PATH, edition, editionPath } from "./edition";
 import type { Locale } from "./i18n";
 
 export { localePath } from "./edition";
 
 export const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
-  "https://anti-anthropic.vercel.app";
+  "https://www.anti-anthropic.com";
 
 export const siteName = "Voice Wall";
 export const siteUpdatedAt = JOURNAL_UPDATED_AT;
@@ -136,9 +136,53 @@ function localizedMetadata(
   };
 }
 
-export function buildPageMetadata(locale: Locale): Metadata {
+export function buildHomeMetadata(locale: Locale): Metadata {
   const copy = siteLocaleCopy[locale];
-  return localizedMetadata(locale, "", copy.title, copy.description, copy.ogDescription);
+  return {
+    ...localizedMetadata(locale, "", copy.title, copy.description, copy.ogDescription),
+    verification: { google: "cTl68GY4QA-sAA5H_9jG8VabjuInuQWw-TJ4NvAgXrk" },
+  };
+}
+
+const sectionMetadata = {
+  zh: {
+    "/articles": { title: "AI 行业评论与报道", description: edition.zh.indexIntro },
+    [ARCHIVE_PATH]: {
+      title: "Anthropic 争议证据档案",
+      description: "沿时间线查阅 Anthropic 训练数据、Claude 隐私与账号封禁争议的法院文件、当事方声明和原始出处。",
+    },
+    [VOICES_PATH]: {
+      title: "用户留言与致 Anthropic 的公开联署",
+      description: "阅读用户留言，分享你使用 AI 服务的经历，或参与联署，要求 Anthropic 公开账号封禁与申诉规则。",
+    },
+  },
+  en: {
+    "/articles": { title: "AI industry reporting and opinion", description: edition.en.indexIntro },
+    [ARCHIVE_PATH]: {
+      title: "Anthropic controversies and primary sources",
+      description: "Follow the timeline of disputes over Anthropic’s training data, Claude privacy and account bans through court records and public statements.",
+    },
+    [VOICES_PATH]: {
+      title: "Reader accounts and petition to Anthropic",
+      description: "Read comments from AI users, share your experience or sign the petition asking Anthropic to explain its account bans and appeals process.",
+    },
+  },
+  es: {
+    "/articles": { title: "Opinión y reportajes sobre la industria de la IA", description: edition.es.indexIntro },
+    [ARCHIVE_PATH]: {
+      title: "Controversias de Anthropic y fuentes primarias",
+      description: "Consulta la cronología, los documentos judiciales y las declaraciones sobre los datos de entrenamiento de Anthropic, la privacidad en Claude y los bloqueos de cuentas.",
+    },
+    [VOICES_PATH]: {
+      title: "Testimonios y petición a Anthropic",
+      description: "Lee testimonios de usuarios de IA, comparte tu experiencia o firma la petición para que Anthropic aclare cómo bloquea cuentas y resuelve las apelaciones.",
+    },
+  },
+};
+
+export function buildSectionMetadata(locale: Locale, path: "/articles" | typeof ARCHIVE_PATH | typeof VOICES_PATH): Metadata {
+  const { title, description } = sectionMetadata[locale][path];
+  return localizedMetadata(locale, path, `${title} · ${siteName}`, description);
 }
 
 export function buildJournalMetadata(locale: Locale, article?: JournalEntry): Metadata {
@@ -146,6 +190,5 @@ export function buildJournalMetadata(locale: Locale, article?: JournalEntry): Me
     const { title, summary } = article.copy[locale];
     return localizedMetadata(locale, `/articles/${article.id}`, `${title} · ${siteName}`, summary, summary, article.date);
   }
-  const { articleIndex, indexIntro } = edition[locale];
-  return localizedMetadata(locale, "/articles", `${articleIndex} · ${siteName}`, indexIntro);
+  return buildSectionMetadata(locale, "/articles");
 }

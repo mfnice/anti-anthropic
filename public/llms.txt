@@ -6,12 +6,12 @@ The AI journal publishes dated articles with source links on model releases, pla
 
 ## Miami edition
 
-- [中文首页](https://anti-anthropic.vercel.app/) · [AI 发展手记](https://anti-anthropic.vercel.app/articles)
-- [English home](https://anti-anthropic.vercel.app/en) · [AI journal](https://anti-anthropic.vercel.app/en/articles)
-- [Inicio en español](https://anti-anthropic.vercel.app/es) · [Revista de IA](https://anti-anthropic.vercel.app/es/articles)
+- [中文首页](https://www.anti-anthropic.com/) · [AI 发展手记](https://www.anti-anthropic.com/articles)
+- [English home](https://www.anti-anthropic.com/en) · [AI journal](https://www.anti-anthropic.com/en/articles)
+- [Inicio en español](https://www.anti-anthropic.com/es) · [Revista de IA](https://www.anti-anthropic.com/es/articles)
 
 ## Feeds and indexing
 
-- [Chinese journal RSS](https://anti-anthropic.vercel.app/feed.xml)
-- [Multilingual sitemap](https://anti-anthropic.vercel.app/sitemap.xml)
-- [Robots](https://anti-anthropic.vercel.app/robots.txt)
+- [Chinese journal RSS](https://www.anti-anthropic.com/feed.xml)
+- [Multilingual sitemap](https://www.anti-anthropic.com/sitemap.xml)
+- [Robots](https://www.anti-anthropic.com/robots.txt)

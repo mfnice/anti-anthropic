@@ -1,16 +1,13 @@
-"use client";
-
 import EvidenceThread from "./EvidenceThread";
-import { useI18n } from "./LanguageProvider";
+import { DICTS, type Locale } from "@/lib/i18n";
+import { edition } from "@/lib/edition";
 import styles from "./CommunityArchive.module.css";
 
-const label = { zh: "AI 安全与监督简报", en: "AI safety briefings", es: "Informes de seguridad de IA" };
-
-export default function LatestBriefing() {
-  const { locale, t } = useI18n();
+export default function LatestBriefing({ locale }: { locale: Locale }) {
+  const t = DICTS[locale];
   return (
-    <details className={styles.folder}>
-      <summary><span>{label[locale]}</span><small>{t.briefing.items.length}</small></summary>
+    <section id="briefings" aria-labelledby="briefings-title">
+      <h2 id="briefings-title" className={styles.sectionTitle}>{edition[locale].briefings}</h2>
       <div className={styles.folderBody}>
         <p>{t.briefing.description} {t.briefing.updated}</p>
         {t.briefing.items.map((item) => (
@@ -31,6 +28,6 @@ export default function LatestBriefing() {
           </article>
         ))}
       </div>
-    </details>
+    </section>
   );
 }
