@@ -68,7 +68,7 @@ export async function getClientMeta(request: Request): Promise<ClientMeta> {
 }
 
 export function checkAndRecordPost(
-  ipHash: string,
+  postKey: string,
   message: string
 ): string | null {
   const now = Date.now();
@@ -78,7 +78,7 @@ export function checkAndRecordPost(
     }
     nextCleanup = now + WINDOW_MS;
   }
-  let state = states.get(ipHash);
+  let state = states.get(postKey);
 
   if (!state) {
     state = {
@@ -87,7 +87,7 @@ export function checkAndRecordPost(
       lastPostAt: 0,
       recentMessages: new Map(),
     };
-    states.set(ipHash, state);
+    states.set(postKey, state);
   } else if (now - state.windowStart >= WINDOW_MS) {
     state.windowStart = now;
     state.count = 0;

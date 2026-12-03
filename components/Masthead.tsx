@@ -1,28 +1,36 @@
+import Image from "next/image";
 import Link from "next/link";
+import { afterHours, homeSections } from "@/lib/after-hours";
 import type { Locale } from "@/lib/i18n";
 import { ARCHIVE_PATH, VOICES_PATH, edition, editionPath } from "@/lib/edition";
 import LanguageSwitcher from "./LanguageSwitcher";
-import SoundToggle from "./SoundToggle";
 
 export function Wordmark() {
-  return <span className="wordmark" lang="en">voicewall<span>.</span></span>;
+  return (
+    <span className="site-brand" lang="en">
+      <Image className="site-mark" src="/media/after-hours-mark.png" alt="" width={96} height={96} unoptimized />
+      <span>AI AFTER <b>HOURS</b></span>
+    </span>
+  );
 }
 
 export default function Masthead({ locale, path = "" }: { locale: Locale; path?: string }) {
   const copy = edition[locale];
   const home = editionPath(locale);
-
   return (
-    <header className="masthead" id="top">
+    <header className="masthead night-masthead" id="top">
       <a href="#content" className="skip-link">{copy.skip}</a>
-      <Link href={home} aria-label={`Voice Wall · ${copy.home}`}><Wordmark /></Link>
+      <Link href={home} aria-label={`AI After Hours · ${copy.home}`}><Wordmark /></Link>
       <nav className="masthead-nav" aria-label={copy.nav}>
-        <Link href={home} aria-current={!path ? "page" : undefined}>{copy.home}</Link>
-        <Link href={editionPath(locale, "/articles")} aria-current={path === "/articles" ? "page" : path.startsWith("/articles/") ? "location" : undefined}>{copy.articles}</Link>
-        <Link href={editionPath(locale, ARCHIVE_PATH)} aria-current={path === ARCHIVE_PATH ? "page" : undefined}>{copy.archive}</Link>
-        <Link href={editionPath(locale, VOICES_PATH)} aria-current={path === VOICES_PATH ? "page" : undefined}>{copy.voice}</Link>
+        {homeSections.map((section, index) => {
+          const sectionPage = section === "speak" ? VOICES_PATH : section === "fair-access" ? ARCHIVE_PATH : null;
+          const label = afterHours[locale].nav[index];
+          return path
+            ? <Link key={section} href={`${home}#${section}`} aria-current={path === sectionPage ? "location" : undefined}>{label}</Link>
+            : <a key={section} href={`#${section}`}>{label}</a>;
+        })}
       </nav>
-      <div className="masthead-tools"><SoundToggle /><LanguageSwitcher path={path} /></div>
+      <div className="masthead-tools"><LanguageSwitcher path={path} /></div>
     </header>
   );
 }

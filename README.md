@@ -1,8 +1,12 @@
-# 发声墙 Voice Wall
+# AI After Hours
 
-迈阿密特刊收录 AI 发展报道、Anthropic 争议档案、联署与公众留言。中文、英语和西班牙语版共用一套版式。页眉可切换语言和音效。
+围绕 AI 焦虑、工具体验和公平使用的独立社区。中文、英语和西班牙语版在同一首页提供指南、新闻、播客、视频、讨论和联署。原有文章、Anthropic 档案和发声墙链接均可继续访问。
 
-文章栏目位于 `/articles`、`/en/articles` 和 `/es/articles`，每篇文章有独立地址。`lib/ai-articles.ts` 存放三语正文、事件日期和一手来源。`lib/journal.ts` 将本期文章与 `lib/ai-news.ts` 内的历史报道按日期合并，供列表、RSS 和站点地图使用。
+文章位于 `/articles`、`/en/articles` 和 `/es/articles`，每篇有独立地址。原创指南和公平准入声明位于 `lib/community-articles.ts`，历史报道由 `lib/journal.ts` 汇总，并通过 `/feed.xml` 提供订阅。
+
+首页在服务端读取 36氪、The Verge、Google 和 Hugging Face 的公开 RSS，以及 Latent Space 的播客 RSS。订阅地址位于 `lib/publisher-feeds.ts`。订阅结果缓存一小时，有访问时触发过期缓存的刷新。新闻保留发布方原文和链接，全部新闻源不可用时显示站内报道。播客使用发布方提供的音频，视频点击后加载 YouTube 播放器。
+
+站点地图位于 `/sitemap.xml`，正式域名由 `NEXT_PUBLIC_SITE_URL` 决定，默认使用 `https://www.anti-anthropic.com`。三语页面各自配置规范链接和语言版本。
 
 ## 本地跑起来
 
@@ -20,10 +24,9 @@ npm run dev
 3. 复制 `.env.example` 为 `.env.local`，填入 Dashboard → Settings → API 里的 URL 和 `service_role` key
 4. 重启 `npm run dev`，留言自动落库
 
-## 视觉与音频素材
+## 视觉素材
 
-- 首页背景与交互短音取自随项目提供的 `Oliver_Miami_Opening.mp4`。`NEXT_PUBLIC_HERO_VIDEO_URL` 可覆盖首屏背景。
-- [Kevin Ache 的服务器机架摄影](https://unsplash.com/photos/a-rack-of-servers-in-a-server-room-2JJ3wBHu4_0) 用于文章栏目配图。
+- 首页原创插画及分享封面位于 `public/media/after-hours-*`。
 - 字体及许可位于 `app/fonts/`。
 
 ## 表情包库（站长自管，无用户上传）

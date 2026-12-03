@@ -207,3 +207,43 @@ em { color: #d75e54; font-style: normal; }
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
   .cover-video { display: none; }
 }
+
+:root {
+  --night: #13101e;
+  --night-card: #1b1527;
+  --night-line: #48354f;
+  --cream: #fff1e6;
+  --peach: #ffac94;
+  --night-muted: #d1bfd2;
+}
+.night-masthead, .night-colophon { background: #15101e; color: var(--cream); }
+.night-masthead { height: 65px; border-color: #534057; }
+.night-masthead .masthead-nav { gap: clamp(14px, 3vw, 42px); }
+.night-masthead .masthead-nav a { text-align: center; color: #efe2ee; }
+.night-masthead .masthead-nav a:hover, .night-masthead .masthead-nav a[aria-current] { color: var(--peach); }
+.night-masthead .language-choice { border: 1px solid #5f4b63; border-radius: 4px; padding-left: 5px; }
+.night-masthead .language-choice select { color-scheme: dark; }
+.night-masthead .language-choice option { background: var(--night-card); }
+.night-masthead .skip-link { color: var(--ink); }
+.site-brand { display: inline-flex; align-items: center; gap: 9px; white-space: nowrap; font: 900 clamp(20px, 2.55vw, 34px)/1 var(--display); letter-spacing: .015em; }
+.site-brand b { color: var(--peach); }
+.site-mark {
+  flex: none;
+  width: .91em;
+  height: .91em;
+}
+.night-colophon { border-color: #49344e; }
+.night-colophon p { color: var(--night-muted); }
+.night-colophon .colophon-links { flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .night-masthead { height: auto; min-height: 56px; padding-top: 7px; }
+  .night-masthead .masthead-nav { gap: 5px; }
+}
+@media (max-width: 420px) {
+  .night-masthead .masthead-nav a { font-size: .66rem; }
+}
+
+.story-art { display: block; width: 100%; max-height: 375px; object-fit: cover; border-radius: 5px; }
+.story-actions { margin-block: 25px; display: flex; gap: 10px 22px; flex-wrap: wrap; }
+.journal-lead { background: #f7e4df; border-color: #bfa6b1; border-radius: 6px; overflow: hidden; }
+.journal-image { border-color: #bfa6b1; }

@@ -45,7 +45,7 @@ export const communityCopy: Record<Locale, CommunityCopy> = {
   zh: {
     categories: { account: "封禁与风控", refusal: "过度拒绝", data: "版权与数据", commercial: "商业与 API" },
     kinds: { source: "补充信源", correction: "勘误", experience: "我有类似经历" },
-    category: "留言分类", general: "普通留言", details: "添加可核验细节（选填）",
+    category: "留言分类", general: "AI 心得与交流", details: "添加可核验细节（选填）",
     occurred_when: "事情发生的时间或时段", tool_version: "模型、工具及版本", evidence_note: "脱敏的截图说明或日志摘要",
     privacy: "这些内容会公开。请隐去姓名、账号、密钥和其他私人信息。",
     discussion: "讨论与补充线索", invitation: "以下是读者投稿。如要勘误，请指出具体段落，并尽量附上原始出处。",
@@ -58,7 +58,7 @@ export const communityCopy: Record<Locale, CommunityCopy> = {
   en: {
     categories: { account: "Account restrictions", refusal: "Over-refusal", data: "Copyright & data", commercial: "Billing & API" },
     kinds: { source: "Additional source", correction: "Correction", experience: "Similar experience" },
-    category: "Message category", general: "General message", details: "Add supporting details (optional)",
+    category: "Message category", general: "AI experiences and discussion", details: "Add supporting details (optional)",
     occurred_when: "Date or time period", tool_version: "Model, tool and version", evidence_note: "Redacted screenshot description or log excerpt",
     privacy: "These details will be public. Remove names, account details, keys and other private information.",
     discussion: "Discussion and evidence", invitation: "Readers contribute the posts below. For a correction, identify the passage and include the original source if available.",
@@ -71,7 +71,7 @@ export const communityCopy: Record<Locale, CommunityCopy> = {
   es: {
     categories: { account: "Bloqueos de cuenta", refusal: "Rechazos excesivos", data: "Derechos de autor y datos", commercial: "Facturación y API" },
     kinds: { source: "Fuente adicional", correction: "Corrección", experience: "Experiencia similar" },
-    category: "Categoría del mensaje", general: "Mensaje general", details: "Añadir detalles verificables (opcional)",
+    category: "Categoría del mensaje", general: "Experiencias y conversación sobre IA", details: "Añadir detalles verificables (opcional)",
     occurred_when: "Fecha o período", tool_version: "Modelo, herramienta y versión", evidence_note: "Descripción de la captura o extracto del registro sin datos personales",
     privacy: "Estos datos serán públicos. Omite nombres, cuentas, claves y otros datos privados.",
     discussion: "Debate y aportaciones", invitation: "Estas son aportaciones de lectores. Para proponer una corrección, indica el pasaje y añade la fuente original si la tienes.",

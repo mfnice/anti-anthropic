@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { accessSlug, guideSlug } from "./after-hours";
 import { JOURNAL_UPDATED_AT, type JournalEntry } from "./journal";
 import { ARCHIVE_PATH, VOICES_PATH, edition, editionPath } from "./edition";
 import type { Locale } from "./i18n";
@@ -6,12 +7,12 @@ import type { Locale } from "./i18n";
 export { localePath } from "./edition";
 
 export const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") ||
   "https://www.anti-anthropic.com";
 
-export const siteName = "Voice Wall";
+export const siteName = "AI After Hours";
 export const siteUpdatedAt = JOURNAL_UPDATED_AT;
-export const siteCoverPath = "/media/voice-wall-cover.jpg";
+export const siteCoverPath = "/media/after-hours-cover.jpg";
 
 export const localeHtmlLang: Record<Locale, string> = {
   zh: "zh-CN",
@@ -30,33 +31,30 @@ export const siteLocaleCopy: Record<
   { title: string; description: string; ogDescription: string }
 > = {
   zh: {
-    title: "Voice Wall 发声墙｜迈阿密特刊",
-    description:
-      "阅读 AI 发展手记与 Anthropic 抗议档案，查阅 Claude 争议的一手资料，参与公众留言与联署。",
-    ogDescription: "迈阿密特刊收录 AI 发展手记、Anthropic 抗议档案与公众发声。",
+    title: "AI After Hours｜面对 AI 焦虑、AI 新闻与交流社区",
+    description: "读 AI 焦虑实用指南，交流工具使用体验，追踪 AI 新闻和播客。查阅 Anti-Anthropic 公平准入倡议、Claude 地区政策、封号与申诉档案。",
+    ogDescription: "在 AI 时代按自己的节奏生活。实用指南、AI 新闻、播客、社区交流与公平使用倡议。",
   },
   en: {
-    title: "Voice Wall · Miami Edition",
-    description:
-      "An independent AI journal and home of the Anthropic Protest File. Read original reporting, follow sources in the Claude archive, and add your voice to the wall.",
-    ogDescription: "The Miami edition of Voice Wall brings together the AI journal, the Anthropic Protest File and public voices.",
+    title: "AI After Hours | AI Anxiety, News & Community",
+    description: "Practical guides for AI anxiety, AI news and podcasts, and a community for sharing experiences. Explore Anti-Anthropic’s campaign for fair Claude access.",
+    ogDescription: "Find your pace in the age of AI with practical guides, news, podcasts, conversations and a campaign for fair access.",
   },
   es: {
-    title: "Voice Wall · Edición Miami",
-    description:
-      "Revista independiente de IA y archivo de las protestas sobre Anthropic. Lee los artículos, consulta las fuentes sobre Claude y participa en el muro de voces.",
-    ogDescription: "La edición Miami de Voice Wall reúne la revista de IA, el archivo de Anthropic y las voces del público.",
+    title: "AI After Hours | Ansiedad, noticias y comunidad de IA",
+    description: "Guías para afrontar la ansiedad por la IA, noticias, pódcast y una comunidad para compartir experiencias. Conoce la campaña Anti-Anthropic por un acceso justo a Claude.",
+    ogDescription: "Encuentra tu ritmo en la era de la IA con guías, noticias, pódcast, conversaciones y una campaña por el acceso justo.",
   },
 };
 
 export const siteTitle = siteLocaleCopy.zh.title;
 export const siteDescription = siteLocaleCopy.zh.description;
 
-export const siteKeywords = [
-  "Voice Wall", "Anthropic Protest File", "Anthropic", "Claude", "Claude Code",
-  "AI safety", "AI ethics", "AI training data", "OpenAI", "Gemini", "DeepSeek", "Kimi", "Qwen",
-  "发声墙", "Anthropic 争议", "Claude 封号", "AI 新闻", "中国大模型",
-];
+export function storyCover(id: string) {
+  if (id === guideSlug) return { path: "/media/after-hours-guide.webp", width: 766, height: 510 };
+  if (id === accessSlug) return { path: "/media/after-hours-access.webp", width: 766, height: 510 };
+  return { path: siteCoverPath, width: 1200, height: 630 };
+}
 
 export function absoluteUrl(path = "/") {
   return new URL(path, `${siteUrl}/`).toString();
@@ -78,22 +76,17 @@ function localizedMetadata(
   title: string,
   description: string,
   socialDescription = description,
-  publishedDate?: string,
+  article?: JournalEntry,
 ): Metadata {
   const canonical = absoluteUrl(editionPath(locale, path));
   const ogLocale = openGraphLocales[locale];
-  const cover = {
-    url: absoluteUrl(siteCoverPath),
-    width: 1200,
-    height: 630,
-    alt: siteLocaleCopy[locale].title,
-  };
+  const { path: imagePath, width, height } = storyCover(article?.id ?? "");
+  const cover = { url: absoluteUrl(imagePath), width, height, alt: title };
 
   return {
     metadataBase: new URL(siteUrl),
     title,
     description,
-    keywords: siteKeywords,
     applicationName: siteName,
     authors: [{ name: siteName, url: siteUrl }],
     creator: siteName,
@@ -105,8 +98,8 @@ function localizedMetadata(
       types: { "application/rss+xml": absoluteUrl("/feed.xml") },
     },
     openGraph: {
-      ...(publishedDate
-        ? { type: "article", publishedTime: publishedDate, authors: [siteName] }
+      ...(article
+        ? { type: "article", publishedTime: article.date, authors: [siteName] }
         : { type: "website" }),
       url: canonical,
       siteName,
@@ -152,7 +145,7 @@ const sectionMetadata = {
       description: "沿时间线查阅 Anthropic 训练数据、Claude 隐私与账号封禁争议的法院文件、当事方声明和原始出处。",
     },
     [VOICES_PATH]: {
-      title: "用户留言与致 Anthropic 的公开联署",
+      title: "AI 交流社区与 Anthropic 公平使用联署",
       description: "阅读用户留言，分享你使用 AI 服务的经历，或参与联署，要求 Anthropic 公开账号封禁与申诉规则。",
     },
   },
@@ -163,7 +156,7 @@ const sectionMetadata = {
       description: "Follow the timeline of disputes over Anthropic’s training data, Claude privacy and account bans through court records and public statements.",
     },
     [VOICES_PATH]: {
-      title: "Reader accounts and petition to Anthropic",
+      title: "AI community and petition for fair Anthropic access",
       description: "Read comments from AI users, share your experience or sign the petition asking Anthropic to explain its account bans and appeals process.",
     },
   },
@@ -174,7 +167,7 @@ const sectionMetadata = {
       description: "Consulta la cronología, los documentos judiciales y las declaraciones sobre los datos de entrenamiento de Anthropic, la privacidad en Claude y los bloqueos de cuentas.",
     },
     [VOICES_PATH]: {
-      title: "Testimonios y petición a Anthropic",
+      title: "Comunidad de IA y petición de acceso justo a Anthropic",
       description: "Lee testimonios de usuarios de IA, comparte tu experiencia o firma la petición para que Anthropic aclare cómo bloquea cuentas y resuelve las apelaciones.",
     },
   },
@@ -188,7 +181,7 @@ export function buildSectionMetadata(locale: Locale, path: "/articles" | typeof 
 export function buildJournalMetadata(locale: Locale, article?: JournalEntry): Metadata {
   if (article) {
     const { title, summary } = article.copy[locale];
-    return localizedMetadata(locale, `/articles/${article.id}`, `${title} · ${siteName}`, summary, summary, article.date);
+    return localizedMetadata(locale, `/articles/${article.id}`, `${title} · ${siteName}`, summary, summary, article);
   }
   return buildSectionMetadata(locale, "/articles");
 }

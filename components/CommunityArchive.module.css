@@ -353,3 +353,100 @@
 @media (max-width: 475px) {
   .formRow { grid-template-columns: 1fr; gap: 15px; }
 }
+
+.night {
+  --ink: var(--cream);
+  --muted: var(--night-muted);
+  --rule: var(--night-line);
+  color: var(--cream);
+  background: var(--night);
+}
+
+.night .inner, .night .twoColumns { max-width: 1320px; }
+.night :is(a, button, summary, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #e3a4ee;
+}
+.standalone { padding-top: clamp(28px, 5vw, 78px); }
+.night .speak { padding-block: 0 clamp(35px, 5vw, 72px); }
+.night .speakHeader {
+  padding: clamp(20px, 3vw, 38px);
+  border: 1px solid #694b70;
+  border-radius: 7px;
+  background: linear-gradient(105deg, #38263e, #20182e 85%);
+}
+.night .speakHeader .intro { color: var(--night-muted); }
+.night .heading { font-size: clamp(32px, 4vw, 55px); }
+.night .petition, .night.petition {
+  background: #1d1629;
+  border-color: var(--night-line);
+}
+.night .sheet, .night .tray {
+  background: #23192e;
+  border-color: #694b70;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.night .form :is(input:not([type="checkbox"]), textarea, select), .night .share input {
+  background: #181221;
+  border-color: #755978;
+  color: var(--cream);
+  color-scheme: dark;
+  border-radius: 4px;
+}
+.night .form ::placeholder, .night .hint { color: #cbafc8; }
+.night .extraFields > summary { color: #ffbea9; }
+.night :is(.picker > button, .chosen, .action) {
+  color: var(--cream);
+  background: #31213b;
+  border-color: #755978;
+  border-radius: 4px;
+}
+.night .tray button[aria-pressed="true"] { background: #553046; }
+.night .submit, .night .voiceActions > a {
+  color: #241422;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  box-shadow: none;
+  background: #ffad91;
+}
+.night .voiceActions > a span { color: inherit; background: transparent; }
+.night .submit:hover, .night .voiceActions > a:hover { background: #ffd1a1; }
+.night .feed { border-color: #c284a7; }
+.night .feed .empty { background: #241a30; border-radius: 4px; }
+.night .live::before { background: #87cf9c; }
+.night .category { background: #543248; }
+.night .error { color: #ffabb7; }
+.night .success > span { color: #103525; }
+.night .progress, .night .progress::-webkit-progress-bar { background: #4b3652; }
+.night .progress::-webkit-progress-value { background: #ff9b9e; }
+.night .progress::-moz-progress-bar { background: #ff9b9e; }
+.night .statement > summary:hover { color: #ffbea9; }
+
+.night .fileCover {
+  color: var(--cream);
+  background: linear-gradient(0deg, #1b1326f5, #2e1e3cb5), url("/media/after-hours-access.webp") center/cover;
+  border: 1px solid #6b4f73;
+  border-radius: 7px 7px 0 0;
+  clip-path: none;
+}
+.night .fileCover .intro { color: var(--night-muted); }
+.night .fileIndex {
+  background: var(--night-card);
+  border: 1px solid #6b4f73;
+  border-top: 0;
+  border-radius: 0 0 7px 7px;
+}
+.night .fileIndex a + a { border-color: var(--night-line); }
+.night :is(.record a, .record .recordDate, .thread > summary, .threadPosts .sourceLink, .fileIndex a:hover) { color: #ffbea9; }
+.night .voiceActions .petitionShortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-color: #99758f;
+  background: #271b33;
+  color: var(--cream);
+  font-size: .82rem;
+  font-weight: 750;
+}
+.night .voiceActions .petitionShortcut:hover { background: #3b2945; }

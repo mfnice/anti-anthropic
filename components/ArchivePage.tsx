@@ -20,7 +20,7 @@ export default function ArchivePage({ locale }: { locale: Locale }) {
   return (
     <LanguageProvider initialLocale={locale}>
       <Masthead locale={locale} path={ARCHIVE_PATH} />
-      <main className={`${styles.community} ${styles.archive}`} id="content">
+      <main className={`${styles.community} ${styles.night} ${styles.archive}`} id="content">
         <div className={`${styles.inner} ${styles.archiveLayout}`} id="facts">
           <header className={styles.archiveRail}>
             <div className={styles.fileCover}>

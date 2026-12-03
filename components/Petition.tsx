@@ -19,7 +19,7 @@ function nextMilestone(count: number) {
 export default function Petition({ initialData }: { initialData: PetitionSnapshot | null }) {
   const { locale, t } = useI18n();
   const copy = communityCopy[locale];
-  const [data, setData] = useState(initialData);
+  const [data, setData] = useState<PetitionSnapshot | null | undefined>(initialData ?? undefined);
   const readVersion = useRef(0);
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
@@ -91,7 +91,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
       <div>
         <h2 id="petition-title" className={styles.heading}>{t.petition.title}</h2>
         <p className={styles.intro}>{t.petition.description}</p>
-        {data ? <div className={styles.count}>
+        {data === undefined ? <p role="status" className={styles.unavailable}>{copy.loading}</p> : data ? <div className={styles.count}>
           <strong>{data.count.toLocaleString(locale)}</strong> <span>{t.petition.countLabel}</span>
         </div> : <p role="status" className={styles.unavailable}>{copy.countUnavailable} <button type="button" className={styles.action} onClick={load}>{copy.retry}</button></p>}
         {data && (
@@ -108,7 +108,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
             {t.petition.demands.map((demand) => <li key={demand}>{demand}</li>)}
           </ol>
         </details>
-        <PetitionShare snapshot={data} />
+        <PetitionShare snapshot={data ?? null} />
         {data && <details className={styles.statement}>
           <summary>{t.petition.recentTitle}</summary>
           {data.recent.length ? (

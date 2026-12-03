@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { ARCHIVE_PATH, VOICES_PATH, editionPath } from "@/lib/edition";
 import { LOCALES } from "@/lib/i18n";
 import { JOURNAL } from "@/lib/journal";
-import { absoluteUrl, languageAlternates, siteCoverPath, siteUpdatedAt } from "@/lib/site";
+import { absoluteUrl, languageAlternates, siteCoverPath, siteUpdatedAt, storyCover } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const sections = ["", "/articles", ARCHIVE_PATH, VOICES_PATH];
@@ -18,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       return {
         url: absoluteUrl(editionPath(locale, path)),
         lastModified: article.date,
+        images: [absoluteUrl(storyCover(article.id).path)],
         alternates: { languages: languageAlternates(path) },
       };
     }),

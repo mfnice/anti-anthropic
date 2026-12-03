@@ -411,7 +411,7 @@ const zh: Dict = {
     kicker: "SPEAK UP",
     titlePre: "把抗议",
     titleAccent: "留下来",
-    description: "分享你使用 AI 服务时的亲身经历。公开留言在墙上展示七天。",
+    description: "最近试过什么 AI 工具？哪一步省了时间，哪一步让你更焦虑？欢迎分享心得、提问或记录使用中遇到的问题。留言公开展示七天。",
     bullets: [
       "昵称随意，不需要真名",
       "邮箱选填，仅用于后续联系，永远不会公开展示",
@@ -429,7 +429,7 @@ const zh: Dict = {
     removeSticker: "移除",
     submit: "发出去",
     submitting: "发送中…",
-    okMsg: "已发布到留言墙。",
+    okMsg: "已发布到社区。",
     networkErr: "网络错误，请稍后再试",
     genericErr: "提交失败，请稍后再试",
   },
@@ -717,7 +717,7 @@ const en: Dict = {
     titlePre: "Leave ",
     titleAccent: "your protest",
     description:
-      "Share a firsthand experience with AI services. Public messages stay on the wall for seven days.",
+      "What have you tried lately? Share what saved you time, what worried you or where you got stuck. Posts are public for seven days.",
     bullets: [
       "Any nickname works — no real name needed",
       "Email is optional, only for follow-up, never shown publicly",
@@ -735,7 +735,7 @@ const en: Dict = {
     removeSticker: "Remove",
     submit: "Send it",
     submitting: "Sending…",
-    okMsg: "Published to the wall.",
+    okMsg: "Published to the community.",
     networkErr: "Network error, please try again",
     genericErr: "Submission failed, please try again",
   },
@@ -1027,7 +1027,7 @@ const es: Dict = {
     titlePre: "Deja ",
     titleAccent: "tu protesta",
     description:
-      "Comparte tu experiencia con los servicios de IA. Los mensajes públicos se muestran en el muro durante siete días.",
+      "¿Qué has probado últimamente? Comparte lo que te ahorró tiempo, lo que te preocupa o dónde te atascaste. Los mensajes son públicos durante siete días.",
     bullets: [
       "Cualquier apodo sirve, no hace falta nombre real",
       "El correo es opcional, solo para contacto, nunca se muestra en público",
@@ -1045,7 +1045,7 @@ const es: Dict = {
     removeSticker: "Quitar",
     submit: "Enviar",
     submitting: "Enviando…",
-    okMsg: "Publicado en el muro.",
+    okMsg: "Publicado en la comunidad.",
     networkErr: "Error de red, inténtalo de nuevo",
     genericErr: "Error al enviar, inténtalo de nuevo",
   },

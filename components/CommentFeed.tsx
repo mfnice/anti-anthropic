@@ -19,7 +19,8 @@ function timeAgo(iso: string, feed: Dict["feed"]) {
 }
 
 
-export default function CommentFeed() {
+export default function CommentFeed({ embedded = false }: { embedded?: boolean }) {
+  const Heading = embedded ? "h3" : "h2";
   const { locale, t } = useI18n();
   const copy = communityCopy[locale];
   const [feed, setFeed] = useState<PublicCommentFeed | null>(null);
@@ -136,7 +137,7 @@ export default function CommentFeed() {
   return (
     <aside className={styles.feed} aria-labelledby="feed-title">
       <div className={styles.feedHeader}>
-        <h2 id="feed-title">{t.feed.title}</h2>
+        <Heading id="feed-title">{t.feed.title}</Heading>
         {comments && !readError && transport !== "connecting" && <small className={styles.live}>{t.feed.live}</small>}
       </div>
       {feed && <p className={styles.meta}>{t.feed.latestLabel(feed.recentCount)}</p>}

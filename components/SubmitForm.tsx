@@ -10,10 +10,12 @@ import { useI18n } from "./LanguageProvider";
 import StickerPicker from "./StickerPicker";
 import Sticker from "./Sticker";
 
-export default function SubmitForm() {
+export default function SubmitForm({ embedded = false }: { embedded?: boolean }) {
   const { locale, t } = useI18n();
   const copy = communityCopy[locale];
   const issue = edition[locale];
+  const Heading = embedded ? "h2" : "h1";
+  const FormHeading = embedded ? "h3" : "h2";
   const [nickname, setNickname] = useState("");
   const [message, setMessage] = useState("");
   const [email, setEmail] = useState("");
@@ -74,20 +76,19 @@ export default function SubmitForm() {
     <section id="speak" className={styles.speak} aria-labelledby="speak-title">
       <div className={styles.inner}>
         <header className={styles.speakHeader}>
-          <span className={styles.quoteMark} aria-hidden>“</span>
           <div>
-            <h1 id="speak-title" className={styles.heading}>{issue.voice}</h1>
+            <Heading id="speak-title" className={styles.heading}>{issue.voice}</Heading>
             <p className={styles.intro}>{t.form.description}</p>
           </div>
           <div className={styles.voiceActions}>
             <a className="ticket" href="#message">{issue.write}<span aria-hidden>↘</span></a>
-            <a className="text-link" href="#petition">{issue.petition} <span aria-hidden>↓</span></a>
+            {!embedded && <a className={styles.petitionShortcut} href="#petition">{issue.petition}<span aria-hidden>↘</span></a>}
           </div>
         </header>
         <div className={styles.wallGrid}>
-          <CommentFeed />
+          <CommentFeed embedded={embedded} />
           <div className={styles.sheet}>
-            <h2 className={styles.formTitle} id="write-title">{issue.write}</h2>
+            <FormHeading className={styles.formTitle} id="write-title">{issue.write}</FormHeading>
             <form onSubmit={handleSubmit} className={styles.form} aria-labelledby="write-title">
               <label htmlFor="message">{t.form.messageLabel}
                 <textarea id="message" required maxLength={200} rows={4} value={message}

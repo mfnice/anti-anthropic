@@ -21,8 +21,8 @@ export default function VoicesPage({ locale }: { locale: Locale }) {
   return (
     <LanguageProvider initialLocale={locale}>
       <Masthead locale={locale} path={VOICES_PATH} />
-      <main className={styles.community} id="content">
-        <SubmitForm />
+      <main className={`${styles.community} ${styles.night}`} id="content">
+        <div className={styles.standalone}><SubmitForm /></div>
         <section id="petition" className={styles.petition} aria-labelledby="petition-title">
           <Suspense fallback={<p className={styles.inner} role="status">{communityCopy[locale].loading}</p>}>
             <LivePetition />

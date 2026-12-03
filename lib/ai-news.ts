@@ -1,6 +1,6 @@
 import type { Locale } from "./i18n";
 
-export type AINewsCategory = "openai" | "china" | "industry" | "opinion";
+export type AINewsCategory = "openai" | "china" | "industry" | "opinion" | "guide";
 
 interface LocalizedNewsCopy {
   title: string;
@@ -46,6 +46,7 @@ export const AI_NEWS_SECTION: Record<Locale, AINewsSectionCopy> = {
       china: "中国大模型",
       industry: "产业观察",
       opinion: "评论",
+      guide: "实用指南",
     },
   },
   en: {
@@ -61,6 +62,7 @@ export const AI_NEWS_SECTION: Record<Locale, AINewsSectionCopy> = {
       china: "CHINA MODELS",
       industry: "INDUSTRY",
       opinion: "OPINION",
+      guide: "PRACTICAL GUIDE",
     },
   },
   es: {
@@ -76,6 +78,7 @@ export const AI_NEWS_SECTION: Record<Locale, AINewsSectionCopy> = {
       china: "MODELOS DE CHINA",
       industry: "INDUSTRIA",
       opinion: "OPINIÓN",
+      guide: "GUÍA PRÁCTICA",
     },
   },
 };

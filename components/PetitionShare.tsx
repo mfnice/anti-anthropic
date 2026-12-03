@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { communityCopy } from "@/lib/community";
-import { PETITION_PATH, editionPath } from "@/lib/edition";
+import { editionPath } from "@/lib/edition";
 import type { Locale } from "@/lib/i18n";
 import type { PetitionSnapshot } from "@/lib/petition";
 import { useI18n } from "./LanguageProvider";
@@ -15,11 +15,11 @@ function downloadCard(locale: Locale, title: string, description: string, url: U
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
 
-  ctx.fillStyle = "#fff4df";
+  ctx.fillStyle = "#21162d";
   ctx.fillRect(0, 0, 1200, 630);
-  ctx.fillStyle = "#231621";
+  ctx.fillStyle = "#fff1e6";
   ctx.font = "900 32px sans-serif";
-  ctx.fillText("VOICE WALL", 64, 82);
+  ctx.fillText("AI AFTER HOURS", 64, 82);
   ctx.fillRect(64, 104, 1072, 2);
   ctx.font = "bold 76px sans-serif";
   ctx.fillText(title, 64, 222, 1072);
@@ -48,13 +48,13 @@ function downloadCard(locale: Locale, title: string, description: string, url: U
     ctx.fillText(date, 1136, 482);
     ctx.textAlign = "left";
   }
-  ctx.fillStyle = "#ef796c";
+  ctx.fillStyle = "#ffad91";
   ctx.fillRect(0, 526, 1200, 104);
   ctx.fillStyle = "#231621";
   ctx.font = "bold 34px sans-serif";
   ctx.fillText(url.host + url.pathname + url.hash, 64, 591, 1072);
   const link = document.createElement("a");
-  link.download = `voice-wall-petition-${locale}.png`;
+  link.download = `ai-after-hours-petition-${locale}.png`;
   link.href = canvas.toDataURL("image/png");
   link.click();
 }
@@ -67,7 +67,7 @@ export default function PetitionShare({ snapshot }: { snapshot: PetitionSnapshot
   const [cardError, setCardError] = useState(false);
   const [nativeShare, setNativeShare] = useState(false);
   useEffect(() => { setNativeShare(typeof navigator.share === "function"); }, []);
-  const petitionUrl = () => new URL(editionPath(locale, PETITION_PATH), window.location.origin);
+  const petitionUrl = () => new URL(`${editionPath(locale)}#petition`, window.location.origin);
 
   async function copyLink() {
     const url = petitionUrl().href;

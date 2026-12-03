@@ -49,8 +49,8 @@ export async function POST(request: Request) {
 
   const clientMeta = await getClientMeta(request);
   const rateLimitError = checkAndRecordPost(
-    clientMeta.ip_hash,
-    `petition:${mail || nick.toLowerCase()}`
+    `petition:${clientMeta.ip_hash}`,
+    mail || nick
   );
   if (rateLimitError) {
     return NextResponse.json({ error: rateLimitError }, { status: 429 });
