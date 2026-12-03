@@ -24,6 +24,16 @@ npm run dev
 3. 复制 `.env.example` 为 `.env.local`，填入 Dashboard → Settings → API 里的 URL 和 `service_role` key
 4. 重启 `npm run dev`，留言自动落库
 
+## 公开表单的人机验证
+
+发帖、联署和档案讨论支持 Cloudflare Turnstile。启用后，服务端会在保存前检查单次使用的验证凭证、网站域名和对应操作。只有服务商要求进一步验证时才显示交互挑战。
+
+1. 在 Cloudflare 面板创建 Managed 模式的 [Turnstile 控件](https://developers.cloudflare.com/turnstile/get-started/)，将正式域名添加到控件允许的域名。
+2. 在部署环境设置 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` 和 `TURNSTILE_SECRET_KEY`。前者在构建时读取，后者只供服务端使用。站点域名取自 `NEXT_PUBLIC_SITE_URL`，默认是 `https://www.anti-anthropic.com`。
+3. 重新部署。两个变量均未设置时保留现有的表单验证和限流。只设置其中一个时，公开提交会提示验证服务不可用。
+
+本地可用 [Cloudflare 测试密钥](https://developers.cloudflare.com/turnstile/troubleshooting/testing/)预览。请使用真实密钥部署正式站点。
+
 ## 视觉素材
 
 - 首页原创插画及分享封面位于 `public/media/after-hours-*`。

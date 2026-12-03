@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { communityCopy } from "@/lib/community";
+import { verificationCopy, verificationField, verificationMessage, verificationSiteKey } from "@/lib/human-verification";
 import type { PetitionSnapshot } from "@/lib/petition";
+import HumanVerification, { type HumanVerificationRef } from "./HumanVerification";
 import PetitionShare from "./PetitionShare";
 import styles from "./CommunityArchive.module.css";
 import { useI18n } from "./LanguageProvider";
@@ -28,6 +30,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
     "idle"
   );
   const [errorMsg, setErrorMsg] = useState("");
+  const challengeRef = useRef<HumanVerificationRef>(null);
 
   const goal = nextMilestone(data?.count ?? 0);
 
@@ -51,6 +54,13 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (status === "sending") return;
+    const token = new FormData(event.currentTarget).get(verificationField);
+    if (verificationSiteKey && !token) {
+      setStatus("error");
+      setErrorMsg(verificationCopy[locale].required);
+      return;
+    }
     setStatus("sending");
     setErrorMsg("");
 
@@ -62,6 +72,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
           nickname,
           email: email || undefined,
           contact_opt_in: email ? consent : false,
+          [verificationField]: token,
         }),
       });
       const payload = await response.json();
@@ -70,7 +81,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
         setStatus("error");
         const message = response.status === 409 ? copy.duplicateSignature
           : response.status === 429 ? copy.rateLimit : t.petition.genericErr;
-        setErrorMsg(message);
+        setErrorMsg(verificationMessage(locale, payload?.error) ?? message);
         return;
       }
 
@@ -83,6 +94,8 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
     } catch {
       setStatus("error");
       setErrorMsg(t.petition.networkErr);
+    } finally {
+      challengeRef.current?.reset();
     }
   }
 
@@ -142,6 +155,7 @@ export default function Petition({ initialData }: { initialData: PetitionSnapsho
               {t.petition.consent}
             </label>}
             <p className={styles.hint}>{t.petition.privacy}</p>
+            <HumanVerification action="petition" challengeRef={challengeRef} />
             <button type="submit" disabled={status === "sending"} className={styles.submit}>
               {status === "sending" ? t.petition.submitting : t.petition.submit} <b aria-hidden="true">→</b>
             </button>

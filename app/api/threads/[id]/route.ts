@@ -3,6 +3,8 @@ import { DICTS } from "@/lib/i18n";
 import { JOURNAL } from "@/lib/journal";
 import { addThreadPost, listThreadPosts } from "@/lib/memory-store";
 import { checkAndRecordPost, getClientMeta } from "@/lib/request-guard";
+import { verificationField } from "@/lib/human-verification";
+import { verifyHuman } from "@/lib/verify-turnstile";
 import { getSupabase } from "@/lib/supabase";
 import type { ThreadPost } from "@/lib/types";
 
@@ -71,8 +73,11 @@ export async function POST(request: Request, { params }: Context) {
   }
   if (!source_url && kind === "source") return failure("invalid_source", 400);
 
+  const verificationError = await verifyHuman(body[verificationField], "thread");
+  if (verificationError) return verificationError;
+
   const { ip_hash } = await getClientMeta(request);
-  if (checkAndRecordPost(ip_hash, `thread:${id}:${message}`)) return failure("Too many or repeated posts", 429);
+  if (checkAndRecordPost(`thread:${ip_hash}`, `${id}:${message}`)) return failure("Too many or repeated posts", 429);
   const input = { thread_id: id, kind, nickname, message, source_url };
   const supabase = getSupabase();
   if (supabase) {

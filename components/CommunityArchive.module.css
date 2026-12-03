@@ -450,3 +450,10 @@
   font-weight: 750;
 }
 .night .voiceActions .petitionShortcut:hover { background: #3b2945; }
+
+.verification {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  min-width: 0;
+}

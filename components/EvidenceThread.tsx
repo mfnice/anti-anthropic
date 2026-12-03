@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { communityCopy, contributionKinds, threadMessageLimit, type ContributionKind } from "@/lib/community";
 import type { ThreadPost } from "@/lib/types";
+import { verificationCopy, verificationField, verificationMessage, verificationSiteKey } from "@/lib/human-verification";
+import HumanVerification, { type HumanVerificationRef } from "./HumanVerification";
 import { useI18n } from "./LanguageProvider";
 import styles from "./CommunityArchive.module.css";
 
@@ -29,6 +31,7 @@ function Discussion({ id }: { id: string }) {
   const [sending, setSending] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [postError, setPostError] = useState(false);
+  const challengeRef = useRef<HumanVerificationRef>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,6 +63,11 @@ function Discussion({ id }: { id: string }) {
     if (sending) return;
     const form = event.currentTarget;
     const fields = new FormData(form);
+    if (verificationSiteKey && !fields.get(verificationField)) {
+      setPostError(true);
+      setFeedback(verificationCopy[locale].required);
+      return;
+    }
     setFeedback("");
     setSending(true);
     try {
@@ -70,12 +78,11 @@ function Discussion({ id }: { id: string }) {
       });
       if (!response.ok) {
         setPostError(true);
-        if (response.status === 400) {
-          const { error } = await response.json();
-          setFeedback(error === "invalid_source" ? copy.invalidSource : copy.invalid);
-        } else {
-          setFeedback(response.status === 429 ? copy.rateLimit : t.form.genericErr);
-        }
+        const payload = await response.json().catch(() => null);
+        const message = response.status === 400
+          ? payload?.error === "invalid_source" ? copy.invalidSource : copy.invalid
+          : response.status === 429 ? copy.rateLimit : t.form.genericErr;
+        setFeedback(verificationMessage(locale, payload?.error) ?? message);
         return;
       }
       const { post }: { post: ThreadPost } = await response.json();
@@ -88,6 +95,7 @@ function Discussion({ id }: { id: string }) {
       setPostError(true);
       setFeedback(t.form.networkErr);
     } finally {
+      challengeRef.current?.reset();
       setSending(false);
     }
   }
@@ -129,6 +137,7 @@ function Discussion({ id }: { id: string }) {
           <input name="source_url" type="url" placeholder="https://…" maxLength={2048} required={kind === "source"} />
         </label>
         <p className={styles.hint}>{copy.privacy}</p>
+        <HumanVerification action="thread" challengeRef={challengeRef} />
         <button type="submit" className={styles.submit} disabled={sending}>{sending ? t.form.submitting : copy.publish} <b aria-hidden>→</b></button>
         {feedback && <p role={postError ? "alert" : "status"} className={postError ? styles.error : styles.meta}>{feedback}</p>}
       </form>}

@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { communityCopy, detailLimits, incidentCategories } from "@/lib/community";
 import { edition } from "@/lib/edition";
+import { verificationCopy, verificationField, verificationMessage, verificationSiteKey } from "@/lib/human-verification";
+import HumanVerification, { type HumanVerificationRef } from "./HumanVerification";
 import CommentFeed from "./CommentFeed";
 import styles from "./CommunityArchive.module.css";
 import { STICKER_MAP } from "@/lib/stickers";
@@ -24,6 +26,7 @@ export default function SubmitForm({ embedded = false }: { embedded?: boolean })
     "idle"
   );
   const [errorMsg, setErrorMsg] = useState("");
+  const challengeRef = useRef<HumanVerificationRef>(null);
 
   function toggleSticker(id: string) {
     setStickers((prev) =>
@@ -33,8 +36,15 @@ export default function SubmitForm({ embedded = false }: { embedded?: boolean })
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "sending") return;
     const form = e.currentTarget;
     const details = new FormData(form);
+    const token = details.get(verificationField);
+    if (verificationSiteKey && !token) {
+      setStatus("error");
+      setErrorMsg(verificationCopy[locale].required);
+      return;
+    }
     setStatus("sending");
     setErrorMsg("");
 
@@ -51,12 +61,15 @@ export default function SubmitForm({ embedded = false }: { embedded?: boolean })
           occurred_when: details.get("occurred_when"),
           tool_version: details.get("tool_version"),
           evidence_note: details.get("evidence_note"),
+          [verificationField]: token,
         }),
       });
 
       if (!res.ok) {
         setStatus("error");
-        setErrorMsg(res.status === 429 ? copy.rateLimit : res.status === 400 ? copy.invalid : t.form.genericErr);
+        const payload = await res.json().catch(() => null);
+        setErrorMsg(verificationMessage(locale, payload?.error)
+          ?? (res.status === 429 ? copy.rateLimit : res.status === 400 ? copy.invalid : t.form.genericErr));
         return;
       }
 
@@ -69,6 +82,8 @@ export default function SubmitForm({ embedded = false }: { embedded?: boolean })
     } catch {
       setStatus("error");
       setErrorMsg(t.form.networkErr);
+    } finally {
+      challengeRef.current?.reset();
     }
   }
 
@@ -130,6 +145,7 @@ export default function SubmitForm({ embedded = false }: { embedded?: boolean })
                   </button>
                 ))}
               </div>
+              <HumanVerification action="comment" challengeRef={challengeRef} />
               <button type="submit" disabled={status === "sending"} className={styles.submit}>
                 {status === "sending" ? t.form.submitting : t.form.submit} <b aria-hidden="true">→</b>
               </button>

@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { addPetitionSignature } from "@/lib/memory-store";
 import { checkAndRecordPost, getClientMeta } from "@/lib/request-guard";
+import { verificationField } from "@/lib/human-verification";
+import { verifyHuman } from "@/lib/verify-turnstile";
 import { getPetitionData } from "@/lib/petition";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -24,10 +26,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "无效的请求体" }, { status: 400 });
   }
 
-  const { nickname, email, contact_opt_in: contactOptIn } = (body ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const fields = (body ?? {}) as Record<string, unknown>;
+  const { nickname, email, contact_opt_in: contactOptIn } = fields;
   const nick = typeof nickname === "string" ? nickname.trim() : "";
   const mail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
@@ -46,6 +46,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
+
+  const verificationError = await verifyHuman(fields[verificationField], "petition");
+  if (verificationError) return verificationError;
 
   const clientMeta = await getClientMeta(request);
   const rateLimitError = checkAndRecordPost(

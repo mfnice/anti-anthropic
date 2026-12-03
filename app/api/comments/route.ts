@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getSupabase } from "@/lib/supabase";
 import { addComment } from "@/lib/memory-store";
 import { checkAndRecordPost, getClientMeta } from "@/lib/request-guard";
+import { verificationField } from "@/lib/human-verification";
+import { verifyHuman } from "@/lib/verify-turnstile";
 import { sanitizeStickerIds } from "@/lib/stickers";
 import { getPublicCommentFeed, PUBLIC_COMMENT_FIELDS } from "@/lib/public-comments";
 import type { Comment } from "@/lib/types";
@@ -66,6 +68,9 @@ export async function POST(request: Request) {
   if (mail && !EMAIL_RE.test(mail)) {
     return NextResponse.json({ error: "邮箱格式不正确" }, { status: 400 });
   }
+
+  const verificationError = await verifyHuman(fields[verificationField], "comment");
+  if (verificationError) return verificationError;
 
   const clientMeta = await getClientMeta(request);
   const rateLimitError = checkAndRecordPost(clientMeta.ip_hash, msg);
