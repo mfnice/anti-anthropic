@@ -5,7 +5,7 @@ import { afterHours, accessSlug, guideSlug, homeSections, regionsPolicyUrl } fro
 import { ARCHIVE_PATH, edition, editionPath } from "@/lib/edition";
 import type { Locale } from "@/lib/i18n";
 import { JOURNAL } from "@/lib/journal";
-import { absoluteUrl, localeHtmlLang, siteLocaleCopy, siteName, siteUpdatedAt } from "@/lib/site";
+import { absoluteUrl, homeUpdatedAt, localeHtmlLang, siteLocaleCopy, siteName } from "@/lib/site";
 import { LanguageProvider } from "./LanguageProvider";
 import Masthead from "./Masthead";
 import Footer from "./Footer";
@@ -42,7 +42,7 @@ export default function HomePage({ locale }: { locale: Locale }) {
         description: siteLocaleCopy[locale].description,
         inLanguage: localeHtmlLang[locale],
         isPartOf: { "@id": websiteId },
-        dateModified: siteUpdatedAt,
+        dateModified: homeUpdatedAt,
         mainEntity: {
           "@type": "ItemList",
           itemListElement: featured.map((entry, index) => ({

@@ -12,6 +12,7 @@ export const siteUrl =
 
 export const siteName = "AI After Hours";
 export const siteUpdatedAt = JOURNAL_UPDATED_AT;
+export const homeUpdatedAt = [siteUpdatedAt, "2026-12-04"].sort().at(-1)!;
 export const siteCoverPath = "/media/after-hours-cover.jpg";
 
 export const localeHtmlLang: Record<Locale, string> = {
@@ -31,17 +32,17 @@ export const siteLocaleCopy: Record<
   { title: string; description: string; ogDescription: string }
 > = {
   zh: {
-    title: "AI After Hours｜面对 AI 焦虑、AI 新闻与交流社区",
+    title: "AI After Hours｜Anti-Anthropic 公平准入倡议与 AI 焦虑指南",
     description: "读 AI 焦虑实用指南，交流工具使用体验，追踪 AI 新闻和播客。查阅 Anti-Anthropic 公平准入倡议、Claude 地区政策、封号与申诉档案。",
     ogDescription: "在 AI 时代按自己的节奏生活。实用指南、AI 新闻、播客、社区交流与公平使用倡议。",
   },
   en: {
-    title: "AI After Hours | AI Anxiety, News & Community",
+    title: "AI After Hours | Anti-Anthropic Campaign and AI Anxiety Guides",
     description: "Practical guides for AI anxiety, AI news and podcasts, and a community for sharing experiences. Explore Anti-Anthropic’s campaign for fair Claude access.",
     ogDescription: "Find your pace in the age of AI with practical guides, news, podcasts, conversations and a campaign for fair access.",
   },
   es: {
-    title: "AI After Hours | Ansiedad, noticias y comunidad de IA",
+    title: "AI After Hours | Campaña Anti-Anthropic y guías sobre ansiedad por la IA",
     description: "Guías para afrontar la ansiedad por la IA, noticias, pódcast y una comunidad para compartir experiencias. Conoce la campaña Anti-Anthropic por un acceso justo a Claude.",
     ogDescription: "Encuentra tu ritmo en la era de la IA con guías, noticias, pódcast, conversaciones y una campaña por el acceso justo.",
   },

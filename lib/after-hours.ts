@@ -2,7 +2,7 @@ export const afterHours = {
   zh: {
     kicker: "独立 AI 社区",
     headline: "在 AI 时代，按自己的节奏生活。",
-    intro: "从最近的 AI 新闻聊到工作和创作里的焦虑。来看看别人在试什么，也说说你的真实体验。",
+    intro: "聊聊 AI 给工作和创作带来的变化。我们也发起了 Anti-Anthropic 倡议，要求 Anthropic 说明 Claude 的账号封禁原因，并提供人工申诉渠道。",
     start: "面对 AI 焦虑",
     join: "加入交流",
     explore: "找到你关心的",
@@ -39,7 +39,7 @@ export const afterHours = {
   en: {
     kicker: "Independent AI community",
     headline: "Find your pace in the age of AI.",
-    intro: "Catch up on AI, talk through what it’s changing at work and in creative life, and swap notes on what actually helps.",
+    intro: "Talk about how AI is changing your work. Our Anti-Anthropic campaign asks Anthropic to explain Claude account bans and let users appeal to a person.",
     start: "Explore the AI guide",
     join: "Join the conversation",
     explore: "Explore the site",
@@ -76,7 +76,7 @@ export const afterHours = {
   es: {
     kicker: "Comunidad independiente de IA",
     headline: "Encuentra tu ritmo en la era de la IA.",
-    intro: "Ponte al día con la IA, habla de lo que cambia en el trabajo y la creación y comparte lo que te ha servido.",
+    intro: "Comparte cómo cambia tu trabajo con la IA. Con nuestra campaña Anti-Anthropic pedimos que Anthropic explique los bloqueos de cuentas de Claude y que una persona revise las apelaciones.",
     start: "Explorar la guía de IA",
     join: "Unirte a la conversación",
     explore: "Explora el sitio",
